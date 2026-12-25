@@ -1,7 +1,12 @@
+
 import { questions } from "./questions.js";
+
+const supabaseUrl = "https://yargjfdpdlpkrbuuwjao.supabase.co";
+const supabaseKey = "sb_publishable_py0yHleucE1fMnmK0Xq0XQ_Tb1rJ6-z";
 
 let currentQuestion = 0;
 let answers = new Array(questions.length).fill(null);
+let submitting = false;
 
 const startTime = Date.now();
 
@@ -16,7 +21,8 @@ const nextBtn = document.getElementById("nextBtn");
 const letters = ["A","B","C","D","E","S"];
 
 // Question Weights
-const weights = [    0.95,
+const weights = [
+    0.95,
     0.92,
     0.88,
     0.82,
@@ -98,6 +104,8 @@ function renderQuestion(){
 
         div.onclick=()=>{
 
+            if(submitting) return;
+
             answers[currentQuestion]=letters[index];
 
             renderQuestion();
@@ -117,7 +125,11 @@ function renderQuestion(){
 
     updateProgress();
 
-}prevBtn.onclick=()=>{
+}
+
+prevBtn.onclick=()=>{
+
+    if(submitting) return;
 
     if(currentQuestion>0){
 
@@ -129,7 +141,9 @@ function renderQuestion(){
 
 };
 
-nextBtn.onclick=()=>{
+nextBtn.onclick=async()=>{
+
+    if(submitting) return;
 
     if(currentQuestion<questions.length-1){
 
@@ -140,6 +154,11 @@ nextBtn.onclick=()=>{
         return;
 
     }
+
+    submitting = true;
+
+    nextBtn.disabled = true;
+    prevBtn.disabled = true;
 
     let correct=0;
     let incorrect=0;
@@ -213,7 +232,9 @@ nextBtn.onclick=()=>{
 
     if(values[9] === 1){
         hardQuestionBonus += 20;
-    }    // =====================================
+    }
+
+    // =====================================
     // SPEED BONUS
     // =====================================
 
@@ -324,7 +345,9 @@ nextBtn.onclick=()=>{
 
     if(firstCorrect(8)){
         score = Math.max(score,720);
-    }    if(firstCorrect(9)){
+    }
+
+    if(firstCorrect(9)){
         score = Math.max(score,770);
     }
 
@@ -414,7 +437,7 @@ nextBtn.onclick=()=>{
     }
 
     // =====================================
-    // SAVE REPORT
+    // SAVE REPORT LOCALLY
     // =====================================
 
     const report = {
@@ -459,7 +482,84 @@ nextBtn.onclick=()=>{
         score
     );
 
-    window.location.href = "results.html";
+    // =====================================
+    // SAVE RESULTS TO SUPABASE
+    // =====================================
+
+    nextBtn.textContent = "Saving Results...";
+
+    const controller = new AbortController();
+
+    const timeout = setTimeout(
+        () => controller.abort(),
+        5000
+    );
+
+    try {
+
+        const response = await fetch(
+            `${supabaseUrl}/rest/v1/results`,
+            {
+                method: "POST",
+
+                headers: {
+                    "apikey": supabaseKey,
+                    "Content-Type": "application/json",
+                    "Prefer": "return=minimal"
+                },
+
+                signal: controller.signal,
+
+                body: JSON.stringify({
+
+                    correct: correct,
+
+                    incorrect: incorrect,
+
+                    skipped: skipped,
+
+                    raw_score: correct - incorrect * 0.33,
+
+                    estimated_score: score,
+
+                    completion_time_seconds: elapsedSeconds,
+
+                    weighted_performance: weightedPerformance,
+
+                    completed_at: new Date().toISOString()
+
+                })
+
+            }
+        );
+
+        if(!response.ok){
+
+            console.error(
+                "Supabase save error:",
+                await response.text()
+            );
+
+        } else {
+
+            console.log("SAT Mathle results saved successfully.");
+
+        }
+
+    } catch(error){
+
+        console.error(
+            "Unable to save results:",
+            error
+        );
+
+    } finally {
+
+        clearTimeout(timeout);
+
+        window.location.href = "results.html";
+
+    }
 
 };
 
