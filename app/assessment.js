@@ -2,7 +2,7 @@
 import { questions } from "./questions.js";
 
 const supabaseUrl = "https://yargjfdpdlpkrbuuwjao.supabase.co";
-const supabaseKey = "sb_publishable_py0yHleucE1fMnmK0Xq0XQ_Tb1rJ6-z";
+const supabaseKey = "sb_publishable_qhBwnCswogbfZKsyPCSQDw_IW1Q0Z-x";
 
 let currentQuestion = 0;
 let answers = new Array(questions.length).fill(null);
