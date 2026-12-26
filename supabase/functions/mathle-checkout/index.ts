@@ -23,8 +23,12 @@ async function stripe(path:string,body?:URLSearchParams,idempotency?:string){
  if(body)headers["Content-Type"]="application/x-www-form-urlencoded";
  if(idempotency)headers["Idempotency-Key"]=idempotency;
  const result=await fetch("https://api.stripe.com/v1/"+path,{method:body?"POST":"GET",headers,body});
- const data=await result.json();
- if(!result.ok)throw new Error("Stripe request failed ("+result.status+")");
+ const data=await result.json().catch(()=>null);
+ if(!result.ok||!data){
+   const safe=(v:unknown)=>typeof v==="string"&&/^[A-Za-z0-9_\-.[\]]{1,140}$/.test(v)?v:undefined;
+   console.error("Mathle Stripe error",JSON.stringify({status:result.status,type:safe(data?.error?.type),code:safe(data?.error?.code),param:safe(data?.error?.param),requestId:safe(result.headers.get("request-id"))}));
+   throw new Error("Stripe request failed ("+result.status+")");
+ }
  return data;
 }
 
@@ -67,7 +71,9 @@ Deno.serve(async(req:Request)=>{
      success_url:"https://satmathle.com/app/dashboard.html?checkout=complete",
      cancel_url:"https://satmathle.com/app/dashboard.html?checkout=canceled"
     });
-    session=await stripe("checkout/sessions",p,"mathle-school-"+order.id);
+    // Sandbox checkout uses standard Stripe processing; live Managed Payments/tax configuration is a separate launch decision.
+    if(test)p.set("managed_payments[enabled]","false");
+    session=await stripe("checkout/sessions",p,"mathle-school-"+order.id+(test?"-standard-v1":""));
     await rpc("mathle_bind_checkout",{p_order_id:order.id,p_session_id:session.id});
   }
   if(session.status==="complete")return json({completed:true,message:"Payment submitted. Refresh your dashboard after confirmation."},200,headers);
