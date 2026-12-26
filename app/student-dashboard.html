@@ -249,7 +249,20 @@ Loading your student dashboard...
 <h1 id="welcomeName">Welcome to SAT Mathle</h1>
 
 <p>Measure. Track. Improve. Your personal SAT Math performance dashboard.</p>
+<a class="primary-button" href="assessment.html">Start Assessment</a>
+<a href="dashboard.html" style="display:inline-block;margin:20px 12px;color:#1d4ed8;font-weight:700;">Educator Portal</a>
+</div>
 
+<div class="panel" style="margin-top:22px;">
+<h2>Your Class, School or District</h2>
+<p id="enrollmentContext" style="color:#64748b;line-height:1.7;">Checking your enrollment...</p>
+<form id="joinOrganization" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:15px;">
+<label for="enrollmentCode" style="width:100%;font-size:14px;font-weight:700;">Enrollment code</label>
+<input id="enrollmentCode" autocomplete="off" autocapitalize="characters" required maxlength="32" placeholder="Enter code from your educator" style="padding:12px;border:1px solid #cbd5e1;border-radius:8px;min-width:0;flex:1;font-size:16px;">
+<button type="submit" style="background:#2563eb;color:#fff;border:0;border-radius:8px;font-weight:700;padding:12px 18px;cursor:pointer;">Join Organization</button>
+</form>
+<p id="enrollmentMessage" role="status" style="font-size:14px;color:#1d4ed8;margin-top:10px;line-height:1.6;"></p>
+<p style="font-size:12px;color:#64748b;margin-top:10px;">Future assessments will be visible to authorized educators in your organization. Previous independent results remain private.</p>
 </div>
 
 <div class="cards">
@@ -539,6 +552,27 @@ function renderTopicAnalytics(records){
     }
 }
 
+async function loadEnrollment(){
+    const {data,error}=await supabase.rpc("mathle_student_organization");
+    if(error){el("enrollmentContext").textContent="Enrollment information is temporarily unavailable.";return;}
+    const nodes=data?.path||[];
+    el("enrollmentContext").textContent=nodes.length ? nodes.map(n=>n.name).join(" › ") : "Independent student — join with an invitation code from your teacher, school or district.";
+}
+el("joinOrganization").addEventListener("submit",async event=>{
+    event.preventDefault();
+    const button=event.currentTarget.querySelector("button");
+    button.disabled=true;
+    el("enrollmentMessage").textContent="Checking invitation...";
+    try {
+        const {data,error}=await supabase.rpc("mathle_redeem_invite",{p_code:el("enrollmentCode").value.trim(),p_kind:"student"});
+        if(error)throw error;
+        el("enrollmentCode").value="";
+        el("enrollmentMessage").textContent="Joined "+data.name+". Your next assessment will be associated with this organization.";
+        await loadEnrollment();
+    }catch(error){el("enrollmentMessage").textContent=error.message;}
+    finally{button.disabled=false;}
+});
+
 async function loadDashboard(){
 
     try{
@@ -580,6 +614,9 @@ async function loadDashboard(){
 
         }
 
+        const enrollmentNotice=sessionStorage.getItem("satMathleEnrollmentNotice");
+        if(enrollmentNotice){el("enrollmentMessage").textContent=enrollmentNotice;sessionStorage.removeItem("satMathleEnrollmentNotice");}
+        await loadEnrollment();
         el("welcomeName").textContent =
             "Welcome, " + (student.first_name || "Student") + "!";
 

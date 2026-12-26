@@ -1,358 +1,41 @@
 <!DOCTYPE html>
-<html lang="en">
-
-<head>
-
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>SAT Mathle | Dashboard</title>
-
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SAT Mathle | Educator Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 <style>
-
-*{
-margin:0;
-padding:0;
-box-sizing:border-box;
-font-family:'Inter',sans-serif;
-}
-
-body{
-background:#f4f7fb;
-}
-
-header{
-height:80px;
-background:#1d4ed8;
-color:white;
-display:flex;
-justify-content:space-between;
-align-items:center;
-padding:0 40px;
-}
-
-header h1{
-font-size:30px;
-}
-
-header a{
-color:white;
-text-decoration:none;
-font-weight:700;
-}
-
-.container{
-max-width:1300px;
-margin:auto;
-padding:50px;
-}
-
-.welcome{
-margin-bottom:40px;
-}
-
-.welcome h2{
-font-size:42px;
-color:#0f172a;
-margin-bottom:10px;
-}
-
-.welcome p{
-color:#64748b;
-font-size:18px;
-}
-
-.cards{
-
-display:grid;
-grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
-gap:25px;
-
-margin-top:40px;
-
-}
-
-.card{
-
-background:white;
-
-padding:35px;
-
-border-radius:16px;
-
-box-shadow:0 10px 30px rgba(0,0,0,.08);
-
-}
-
-.card h3{
-
-font-size:18px;
-
-color:#64748b;
-
-margin-bottom:12px;
-
-}
-
-.card h1{
-
-font-size:44px;
-
-color:#1d4ed8;
-
-}
-
-.actions{
-
-display:grid;
-
-grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
-
-gap:25px;
-
-margin-top:50px;
-
-}
-
-.action{
-
-background:white;
-
-padding:35px;
-
-border-radius:16px;
-
-box-shadow:0 10px 30px rgba(0,0,0,.08);
-
-text-align:center;
-
-}
-
-.action h2{
-
-margin-bottom:15px;
-
-}
-
-.action p{
-
-margin-bottom:25px;
-
-color:#64748b;
-
-}
-
-.action a{
-
-display:inline-block;
-
-padding:15px 30px;
-
-background:#2563eb;
-
-color:white;
-
-text-decoration:none;
-
-border-radius:10px;
-
-font-weight:700;
-
-}
-
-.action a:hover{
-
-background:#1d4ed8;
-
-}
-
-</style>
-
-</head>
-
+*{box-sizing:border-box;margin:0;padding:0}body{background:#f4f7fb;color:#0f172a;font-family:Inter,Arial,sans-serif;line-height:1.55}header{background:#1d4ed8;color:white;display:flex;gap:16px;align-items:center;justify-content:space-between;padding:14px max(20px,calc((100vw - 1240px)/2));position:sticky;top:0;z-index:10}header img{height:58px;max-width:130px;object-fit:contain}header div{display:flex;gap:10px;align-items:center;flex-wrap:wrap}header a{color:white;text-decoration:none;font-weight:600;font-size:14px}header button{color:white;border:1px solid rgba(255,255,255,.8);background:transparent}
+main{max-width:1270px;margin:auto;padding:32px 22px 80px}h1{font-size:32px;line-height:1.15}h2{font-size:21px;margin-bottom:12px}h3{font-size:16px;margin-bottom:10px}p{color:#64748b}.sub{font-size:14px;margin-top:8px}.welcome{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:25px}.role-badge{background:#e6efff;color:#1847b4;padding:8px 13px;border-radius:30px;font-weight:700;font-size:13px}
+.card,.panel{background:white;border:1px solid #e8eef7;box-shadow:0 5px 24px rgba(15,23,42,.05);border-radius:16px;padding:22px}.panel{margin-bottom:20px}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:20px 0}.metric-label{font-size:13px;font-weight:700;color:#64748b}.metric-value{font-size:31px;font-weight:800;line-height:1.35;color:#1d4ed8;margin-top:8px}.small{font-size:12px;color:#64748b}.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px}.wide{grid-column:1/-1}.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;align-items:end}label{display:block;font-weight:650;font-size:13px;margin-bottom:5px}input,select{font-family:inherit;font-size:15px;width:100%;min-width:0;padding:11px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#0f172a}button,.button{font:600 14px Inter,Arial,sans-serif;border-radius:9px;padding:11px 15px;cursor:pointer;border:1px solid #2563eb;background:#2563eb;color:white;text-decoration:none;display:inline-block}button:hover,.button:hover{background:#1d4ed8}button:disabled{opacity:.55;cursor:wait}.secondary{background:white;color:#1d4ed8;border:1px solid #c4d4f7}.secondary:hover{background:#eaf2ff}.danger{background:white;color:#b91c1c;border-color:#f3c3c3;padding:6px 9px;font-size:12px}.danger:hover{background:#fff0f0}.hidden{display:none!important}.status{background:#eff6ff;color:#1d4ed8;padding:12px 14px;border-radius:9px;margin:10px 0}.status.error{background:#fee2e2;color:#991b1b}.table-wrap{overflow:auto;margin-top:14px}table{width:100%;min-width:560px;border-collapse:collapse;font-size:13px;white-space:nowrap}th{text-align:left;background:#f8fafc;color:#64748b;padding:11px 10px}td{padding:12px 10px;border-bottom:1px solid #e2e8f0}td:first-child{font-weight:600}td.wrap{white-space:normal;max-width:230px}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.topic-row{margin:13px 0}.topic-title{display:flex;justify-content:space-between;gap:10px;font-size:13px;font-weight:600}.bar{height:9px;background:#e2e8f0;border-radius:10px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:#2563eb;border-radius:10px}.chartbox{position:relative;height:270px}.codebox{background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:16px;margin-top:14px}.codebox code{font-weight:700;font-size:16px;overflow-wrap:anywhere;color:#1d4ed8}.section-label{font-size:12px;font-weight:700;color:#1d4ed8;letter-spacing:.02em;text-transform:uppercase;margin-bottom:6px}.empty{padding:18px 0;color:#64748b;font-size:14px}.navrow{display:flex;gap:8px;align-items:center}.controls{margin:12px 0}.sr{font-size:13px}.scope{max-width:620px}
+@media(max-width:900px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.cols{grid-template-columns:1fr}.wide{grid-column:auto}}@media(max-width:480px){header{padding:11px 12px}header img{height:42px}header a{font-size:12px}main{padding:22px 12px 60px}h1{font-size:26px}.panel,.card{padding:15px}.metrics{gap:8px}.metric-value{font-size:25px}.metric-label{font-size:12px}.chartbox{height:230px}}
+</style></head>
 <body>
-<header>
-
-<div style="display:flex;align-items:center;gap:20px;">
-
-    <img
-        src="/images/satmathle-logo.png"
-        alt="SAT Mathle Logo"
-        style="height:66px;">
-
+<header><a href="/" aria-label="SAT Mathle home"><img src="/images/satmathle-logo.png" alt="SAT Mathle"></a><div><a href="student-dashboard.html">Student Portal</a><button id="logout">Log Out</button></div></header>
+<main>
+<div class="welcome"><div><h1 id="title">Educator Dashboard</h1><p class="sub" id="subtitle">Teacher, school and district analytics</p></div><span id="roleBadge" class="role-badge hidden"></span></div>
+<div id="pageStatus" class="status" role="status">Loading your educator account...</div>
+<div id="portal" class="hidden">
+<div class="panel scope" id="scopePanel"><label for="scope">Organization</label><select id="scope"></select><p class="small" id="scopeDescription" style="margin-top:8px"></p></div>
+<div class="cols">
+<section class="panel" id="createPanel"><h2>Create an Organization</h2><p class="sub">Create a district, school or class within your authorized scope.</p><form id="createOrg" class="formgrid" style="margin-top:14px">
+<div><label for="orgType">Type</label><select id="orgType"></select></div><div><label for="orgParent">Parent organization</label><select id="orgParent"></select></div><div><label for="orgName">Name</label><input id="orgName" maxlength="120" placeholder="Organization name" required></div><button type="submit">Create</button>
+</form> <p id="createStatus" class="sub" role="status"></p></section>
+<section class="panel" id="joinPanel"><h2>Redeem Staff Invitation</h2><p class="sub">Use the staff code supplied by your district or school administrator.</p><form id="redeemStaff" class="formgrid" style="margin-top:14px"><div><label for="staffCode">Staff invitation code</label><input id="staffCode" required maxlength="32" autocomplete="off" autocapitalize="characters" placeholder="Enter code"></div><button>Join Organization</button></form><p id="joinStatus" class="sub" role="status"></p></section>
 </div>
-
-<a href="login.html">
-
-Logout
-
-</a>
-
-</header>
-
-<div class="container">
-
-<div class="welcome">
-
-<h2>
-
-Organization Dashboard
-
-</h2>
-
-<p>
-
-Palm Beach Central High School
-
-</p>
-
+<div id="emptyScope" class="panel hidden"><h2 id="emptyTitle">No organizations yet</h2><p id="emptyText"></p></div>
+<div id="scopeContents" class="hidden">
+<div class="metrics" id="metrics"></div>
+<div class="cols">
+<section class="panel"><div class="toolbar"><h2>Score Progression</h2><span class="small">Average score by assessment date</span></div><div id="trendEmpty" class="empty">No assessment results yet.</div><div class="chartbox hidden" id="chartBox"><canvas id="chart"></canvas></div></section>
+<section class="panel"><h2>Performance by Math Topic</h2><p class="small" id="detailCount"></p><div id="topics"></div></section>
+<section class="panel wide"><h2 id="comparisonTitle">Organization Comparison</h2><p class="small">Current enrolled students and results recorded within each organization.</p><div class="table-wrap"><table><thead><tr><th>Organization</th><th>Enrolled</th><th>Tested</th><th>Participation</th><th>Avg. Latest Score</th></tr></thead><tbody id="comparisonRows"></tbody></table></div></section>
+<section class="panel wide"><div class="toolbar"><h2>Student Roster &amp; Results</h2><button id="export" class="secondary">Export displayed students</button></div><p class="small">Only active students within this organization and its permitted descendants. Independent assessment results stay private.</p><div class="table-wrap"><table><thead><tr><th>Student</th><th>Organization</th><th>Grade</th><th>Attempts</th><th>Latest score</th><th>Growth</th><th>Accuracy</th><th>Last assessment</th></tr></thead><tbody id="rosterRows"></tbody></table></div><div class="toolbar controls"><span class="small" id="pageInfo"></span><div class="navrow"><button class="secondary" id="prev">Previous</button><button class="secondary" id="next">Next</button></div></div></section>
+<section class="panel wide"><h2>Skills Requiring Review</h2><p class="small">Prioritized by the lowest accuracy across saved question responses.</p><div class="table-wrap"><table><thead><tr><th>Skill</th><th>Questions</th><th>Correct</th><th>Incorrect</th><th>Skipped</th><th>Accuracy</th></tr></thead><tbody id="skills"></tbody></table></div></section>
+<section class="panel wide"><h2>Enrollment &amp; Staff Invitations</h2><p class="small">Student codes can be shared with your group. Staff codes are single-use and restricted to a verified recipient email.</p><form id="createInvite" class="formgrid" style="margin-top:14px"><div><label for="inviteRole">Invite role</label><select id="inviteRole"></select></div><div><label for="inviteEmail">Recipient email (optional for students)</label><input id="inviteEmail" type="email" placeholder="name@example.com"></div><div id="usesField"><label for="inviteUses">Enrollment limit</label><input id="inviteUses" type="number" min="1" max="5000" value="50" required></div><div><label for="inviteDays">Expires in (days)</label><input id="inviteDays" type="number" min="1" max="90" value="30" required></div><button>Create Invitation</button></form><div id="inviteCreated" class="codebox hidden"><p><strong>Copy this code now.</strong> The code is stored securely and will not be shown again.</p><code id="newCode"></code><div class="controls"><button id="copyCode">Copy Code</button> <a class="button secondary" id="invitePortal" href="student-login.html" target="_blank" rel="noopener">Open registration portal</a></div><p class="small" id="copyStatus"></p></div><p id="inviteStatus" class="sub" role="status"></p><div class="table-wrap"><table><thead><tr><th>Role</th><th>Recipient</th><th>Uses</th><th>Expires</th><th>Status</th><th>Action</th></tr></thead><tbody id="inviteRows"></tbody></table></div></section>
+<section class="panel wide hidden" id="staffPanel"><h2>Staff Access</h2><p class="small">Direct staff assignments for the selected organization. A higher-level administrator can revoke access.</p><div class="table-wrap"><table><thead><tr><th>Email</th><th>Role</th><th>Status</th><th>Action</th></tr></thead><tbody id="staffRows"></tbody></table></div></section>
 </div>
-
-<div class="cards">
-
-<div class="card">
-
-<h3>
-
-Students Tested
-
-</h3>
-
-<h1>
-
-284
-
-</h1>
-
-</div>
-
-<div class="card">
-
-<h3>
-
-Average Score
-
-</h3>
-
-<h1>
-
-684
-
-</h1>
-
-</div>
-
-<div class="card">
-
-<h3>
-
-Mathles Completed
-
-</h3>
-
-<h1>
-
-3
-
-</h1>
-
-</div>
-
-<div class="card">
-
-<h3>
-
-Active Students
-
-</h3>
-
-<h1>
-
-297
-
-</h1>
-
-</div>
-
-</div>
-
-<div class="actions">
-
-<div class="action">
-
-<h2>
-
-Take Latest Mathle
-
-</h2>
-
-<p>
-
-Launch this week's SAT Mathle assessment.
-
-</p>
-
-<a href="assessment.html">
-
-Open
-
-</a>
-
-</div>
-
-<div class="action">
-
-<h2>
-
-View Results
-
-</h2>
-
-<p>
-
-Review student performance and reports.
-
-</p>
-
-<a href="results.html">
-
-Results
-
-</a>
-
-</div>
-
-<div class="action">
-
-<h2>
-
-Admin Portal
-
-</h2>
-
-<p>
-
-Create and publish new weekly Mathles.
-
-</p>
-
-<a href="admin.html">
-
-Admin
-
-</a>
-
-</div>
-
-</div>
-
-</div>
-
-</body>
-
-</html>
+</div></div>
+</main>
+<script type="module" src="educator-dashboard.js?v=1"></script>
+</body></html>

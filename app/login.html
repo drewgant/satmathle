@@ -1,286 +1,679 @@
+
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-
 <meta charset="UTF-8">
-
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>SAT Mathle | Organization Login</title>
+<title>SAT Mathle | Educator Portal</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
-
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
 <style>
 
-*{
-margin:0;
-padding:0;
-box-sizing:border-box;
-font-family:'Inter',sans-serif;
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', sans-serif;
 }
 
-body{
-
-height:100vh;
-
-display:flex;
-
-justify-content:center;
-
-align-items:center;
-
-background:linear-gradient(135deg,#edf4ff,#d8e7ff);
-
+body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    background: linear-gradient(135deg,#edf4ff,#d8e7ff);
 }
 
-.login-card{
-
-width:430px;
-
-background:white;
-
-padding:55px;
-
-border-radius:18px;
-
-box-shadow:0 25px 60px rgba(0,0,0,.15);
-
+.login-card {
+    width: 100%;
+    max-width: 460px;
+    background: white;
+    padding: 40px;
+    border-radius: 18px;
+    box-shadow: 0 25px 60px rgba(0,0,0,.15);
 }
 
-.logo{
-
-text-align:center;
-
-font-size:38px;
-
-font-weight:900;
-
-color:#1d4ed8;
-
-margin-bottom:12px;
-
+.logo {
+    text-align: center;
+    margin-bottom: 15px;
 }
 
-.subtitle{
-
-text-align:center;
-
-color:#64748b;
-
-margin-bottom:40px;
-
-line-height:1.6;
-
+.logo img {
+    height: 92px;
+    max-width: 100%;
+    object-fit: contain;
 }
 
-label{
-
-display:block;
-
-font-weight:700;
-
-margin-bottom:10px;
-
-color:#0f172a;
-
+h1 {
+    text-align: center;
+    font-size: 25px;
+    color: #0f172a;
+    margin-bottom: 12px;
 }
 
-input{
-
-width:100%;
-
-padding:17px;
-
-border:1px solid #d5dce6;
-
-border-radius:10px;
-
-margin-bottom:22px;
-
-font-size:16px;
-
-transition:.3s;
-
+.subtitle {
+    text-align: center;
+    color: #64748b;
+    margin-bottom: 28px;
+    font-size: 14px;
+    line-height: 1.6;
 }
 
-input:focus{
-
-outline:none;
-
-border-color:#2563eb;
-
-box-shadow:0 0 0 4px rgba(37,99,235,.15);
-
+label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: #0f172a;
 }
 
-button{
-
-width:100%;
-
-padding:18px;
-
-background:#2563eb;
-
-border:none;
-
-color:white;
-
-font-size:18px;
-
-font-weight:700;
-
-border-radius:10px;
-
-cursor:pointer;
-
-transition:.3s;
-
+input {
+    width: 100%;
+    padding: 15px;
+    border: 1px solid #d5dce6;
+    border-radius: 10px;
+    margin-bottom: 18px;
+    font-size: 16px;
 }
 
-button:hover{
-
-background:#1d4ed8;
-
+input:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37,99,235,.12);
 }
 
-.links{
-
-margin-top:30px;
-
-text-align:center;
-
+.password-container {
+    position: relative;
 }
 
-.links a{
-
-display:block;
-
-margin:10px 0;
-
-text-decoration:none;
-
-color:#2563eb;
-
-font-weight:600;
-
+.password-container input {
+    padding-right: 65px;
 }
 
-.footer{
+.show-password {
+    position: absolute;
+    right: 12px;
+    top: 16px;
+    color: #2563eb;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    background: none;
+    border: none;
+}
 
-margin-top:35px;
+.primary-button {
+    width: 100%;
+    padding: 16px;
+    background: #2563eb;
+    border: none;
+    color: white;
+    font-size: 17px;
+    font-weight: 700;
+    border-radius: 10px;
+    cursor: pointer;
+}
 
-text-align:center;
+.primary-button:hover {
+    background: #1d4ed8;
+}
 
-font-size:13px;
+.primary-button:disabled {
+    opacity: .6;
+    cursor: wait;
+}
 
-color:#94a3b8;
+.links {
+    margin-top: 24px;
+    text-align: center;
+}
 
+.links a {
+    display: block;
+    margin: 13px 0;
+    text-decoration: none;
+    color: #2563eb;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.message {
+    display: none;
+    padding: 14px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.message.success {
+    display: block;
+    background: #dcfce7;
+    color: #166534;
+}
+
+.message.error {
+    display: block;
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.free-badge {
+    text-align: center;
+    background: #eff6ff;
+    color: #1d4ed8;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 22px;
+}
+
+.footer {
+    margin-top: 28px;
+    text-align: center;
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.hidden {
+    display: none !important;
+}
+
+@media (max-width: 480px) {
+    .login-card {
+        padding: 28px;
+    }
 }
 
 </style>
-
 </head>
 
 <body>
 
 <div class="login-card">
 
-<div class="logo">
+    <div class="logo">
+        <img src="/images/satmathle-logo.png"
+             alt="SAT Mathle Logo">
+    </div>
 
-<img
-    src="/images/satmathle-logo.png"
-    alt="SAT Mathle Logo"
-    style="height:92px;">
+    <h1 id="pageTitle">Educator Login</h1>
+
+    <p class="subtitle" id="pageSubtitle">
+        Manage your class, school or district.
+        <br>
+        Teacher, school and district access
+    </p>
+
+    <div class="free-badge hidden" id="freeBadge">
+        Create an educator account with a staff invitation
+    </div>
+
+    <div class="message" id="message"
+         role="status" aria-live="polite"></div>
+
+    <form id="authForm">
+
+        <div id="nameField" class="hidden">
+            <label for="fullName">Full Name</label>
+            <input type="text"
+                   id="fullName"
+                   autocomplete="name"
+                   placeholder="Your name">
+        </div>
+
+        <div id="emailField">
+            <label for="email">Email Address</label>
+            <input type="email"
+                   id="email"
+                   autocomplete="email"
+                   placeholder="you@example.com"
+                   required>
+        </div>
+
+        <div id="passwordField">
+            <label for="password">Password</label>
+
+            <div class="password-container">
+                <input type="password"
+                       id="password"
+                       autocomplete="current-password"
+                       placeholder="Enter password"
+                       required>
+
+                <button type="button"
+                        class="show-password"
+                        id="showPassword">
+                    Show
+                </button>
+            </div>
+        </div>
+
+        <button type="submit"
+                class="primary-button"
+                id="submitButton">
+            Log In
+        </button>
+
+    </form>
+
+    <div class="links">
+
+        <a href="#" id="registerLink">
+            Have a staff invitation? Create an account
+        </a>
+
+        <a href="#" id="forgotLink">
+            Forgot Password?
+        </a>
+
+        <a href="#" id="loginLink" class="hidden">
+            Already have an account? Log In
+        </a>
+
+        <a href="student-login.html">
+            Student Login
+        </a>
+
+        <a href="/">
+            Return to SAT Mathle
+        </a>
+
+    </div>
+
+    <div class="footer">
+        © 2026 SAT Mathle™
+    </div>
 
 </div>
 
-<div class="subtitle">
+<script type="module">
 
-Organization Portal
+import { createClient } from
+"https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-<br>
+const supabaseUrl =
+"https://yargjfdpdlpkrbuuwjao.supabase.co";
 
-Schools • Districts • Tutoring Organizations
+const supabaseKey =
+"sb_publishable_qhBwnCswogbfZKsyPCSQDw_IW1Q0Z-x";
 
-</div>
+const supabase = createClient(
+    supabaseUrl,
+    supabaseKey
+);
 
-<form>
+const redirectUrl =
+"https://satmathle.com/app/login.html";
 
-<label>
+let mode = "login";
 
-Organization Email
+const el = id => document.getElementById(id);
 
-</label>
+function showMessage(text, type = "success") {
 
-<input
+    el("message").textContent = text;
+    el("message").className = "message " + type;
 
-type="email"
+}
 
-placeholder="organization@email.com"
+function clearMessage() {
 
-required
+    el("message").textContent = "";
+    el("message").className = "message";
 
->
+}
 
-<label>
+function setMode(newMode) {
 
-Password
+    mode = newMode;
 
-</label>
+    clearMessage();
 
-<input
+    const isRegister = mode === "register";
+    const isForgot = mode === "forgot";
+    const isReset = mode === "reset";
+    const isLogin = mode === "login";
 
-type="password"
+    el("nameField").classList.toggle(
+        "hidden", !isRegister
+    );
 
-placeholder="Password"
+    el("fullName").required = isRegister;
 
-required
+    el("emailField").classList.toggle(
+        "hidden", isReset
+    );
 
->
+    el("email").required = !isReset;
 
-<button
+    el("passwordField").classList.toggle(
+        "hidden", isForgot
+    );
 
-type="submit"
+    el("password").required = !isForgot;
 
-onclick="location.href='dashboard.html'; return false;"
+    el("password").minLength =
+        isRegister || isReset ? 8 : 1;
 
->
+    el("password").autocomplete =
+        isRegister || isReset
+        ? "new-password"
+        : "current-password";
 
-Log In
+    el("password").value = "";
 
-</button>
+    el("freeBadge").classList.toggle(
+        "hidden", !isRegister
+    );
 
-</form>
+    el("registerLink").classList.toggle(
+        "hidden", !isLogin
+    );
 
-<div class="links">
+    el("forgotLink").classList.toggle(
+        "hidden", !isLogin
+    );
 
-<a href="#">
+    el("loginLink").classList.toggle(
+        "hidden", isLogin || isReset
+    );
 
-Forgot Password?
+    const settings = {
 
-</a>
+        login: [
+            "Educator Login",
+            "Manage your class, school or district.",
+            "Log In"
+        ],
 
-<a href="#">
+        register: [
+            "Create Educator Account",
+            "Create an account, verify your email, then redeem your staff invitation.",
+            "Create Educator Account"
+        ],
 
-Request Organization Access
+        forgot: [
+            "Forgot Password",
+            "Enter your email to receive a password reset link.",
+            "Send Reset Link"
+        ],
 
-</a>
+        reset: [
+            "Reset Your Password",
+            "Choose a new password with at least 8 characters.",
+            "Update Password"
+        ]
 
-</div>
+    };
 
-<div class="footer">
+    el("pageTitle").textContent =
+        settings[mode][0];
 
-© 2026 SAT Mathle™
+    el("pageSubtitle").textContent =
+        settings[mode][1];
 
-</div>
+    el("submitButton").textContent =
+        settings[mode][2];
 
-</div>
+}
+
+el("registerLink").addEventListener(
+    "click", event => {
+
+        event.preventDefault();
+        setMode("register");
+
+    }
+);
+
+el("forgotLink").addEventListener(
+    "click", event => {
+
+        event.preventDefault();
+        setMode("forgot");
+
+    }
+);
+
+el("loginLink").addEventListener(
+    "click", event => {
+
+        event.preventDefault();
+        setMode("login");
+
+    }
+);
+
+el("showPassword").addEventListener(
+    "click", () => {
+
+        const password = el("password");
+
+        const visible =
+            password.type === "text";
+
+        password.type =
+            visible ? "password" : "text";
+
+        el("showPassword").textContent =
+            visible ? "Show" : "Hide";
+
+    }
+);
+
+let openingAccount = false;
+async function showSignedIn(user) {
+    if (openingAccount || mode === "reset") return;
+    openingAccount=true;
+    try {
+        const {data,error}=await supabase.auth.getUser();
+        if(error || !data.user || data.user.id!==user.id) throw error || new Error("Session expired. Sign in again.");
+        window.location.replace("dashboard.html");
+    } catch(error) {
+        showMessage("Unable to open educator portal: "+error.message,"error");
+    } finally {openingAccount=false;}
+}
+
+el("authForm").addEventListener(
+    "submit", async event => {
+
+        event.preventDefault();
+
+        clearMessage();
+
+        const email =
+            el("email").value.trim();
+
+        const password =
+            el("password").value;
+
+        const fullName =
+            el("fullName").value.trim();
+
+        const button = el("submitButton");
+
+        const originalText =
+            button.textContent;
+
+        button.disabled = true;
+        button.textContent = "Please wait...";
+
+        try {
+
+            if (mode === "register") {
+
+                if (!fullName) {
+                    throw new Error("Enter your name.");
+                }
+
+                const { data, error } =
+                    await supabase.auth.signUp({
+
+                        email,
+                        password,
+
+                        options: {
+
+                            emailRedirectTo: redirectUrl,
+
+                            data: {
+                                full_name: fullName
+                            }
+
+                        }
+
+                    });
+
+                if (error) throw error;
+
+                if (data.session) {
+
+                    await showSignedIn(data.user);
+
+                } else {
+
+                    setMode("login");
+
+                    showMessage(
+                        "Check your email for a confirmation link to activate your account."
+                    );
+
+                }
+
+            } else if (mode === "login") {
+
+                const { data, error } =
+                    await supabase.auth.signInWithPassword({
+
+                        email,
+                        password
+
+                    });
+
+                if (error) throw error;
+
+                await showSignedIn(data.user);
+
+            } else if (mode === "forgot") {
+
+                const { error } =
+                    await supabase.auth.resetPasswordForEmail(
+
+                        email,
+
+                        {
+                            redirectTo: redirectUrl
+                        }
+
+                    );
+
+                if (error) throw error;
+
+                showMessage(
+                    "If an account exists for this email, a password reset link will be sent."
+                );
+
+            } else if (mode === "reset") {
+
+                const { error } =
+                    await supabase.auth.updateUser({
+
+                        password
+
+                    });
+
+                if (error) throw error;
+
+                const { error: signOutError } =
+                    await supabase.auth.signOut();
+
+                if (signOutError) throw signOutError;
+
+                setMode("login");
+
+                showMessage(
+                    "Password updated successfully. You can now log in."
+                );
+
+            }
+
+        } catch (error) {
+
+            showMessage(
+                error.message ||
+                "Something went wrong. Try again.",
+                "error"
+            );
+
+        } finally {
+
+            button.disabled = false;
+
+            if (button.textContent === "Please wait...") {
+
+                button.textContent = originalText;
+
+            }
+
+        }
+
+    }
+);
+
+const recoveryLink =
+    new URLSearchParams(
+        window.location.hash.substring(1)
+    ).get("type") === "recovery";
+
+supabase.auth.onAuthStateChange(
+    (event, session) => {
+
+        if (event === "PASSWORD_RECOVERY") {
+
+            setMode("reset");
+
+        } else if (
+            event === "INITIAL_SESSION" &&
+            session &&
+            !recoveryLink &&
+            mode !== "reset"
+        ) {
+
+            // Run outside the auth callback to avoid waiting on its internal lock.
+            setTimeout(() => {
+                if (mode !== "reset") showSignedIn(session.user);
+            }, 0);
+
+        }
+
+    }
+);
+
+const hashParams = new URLSearchParams(
+    window.location.hash.substring(1)
+);
+
+const queryParams = new URLSearchParams(
+    window.location.search
+);
+
+const authError =
+    hashParams.get("error_description") ||
+    queryParams.get("error_description");
+
+if (authError) {
+
+    showMessage(authError, "error");
+
+}
+
+</script>
 
 </body>
-
 </html>

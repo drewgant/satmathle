@@ -526,6 +526,7 @@ async function submitAssessment(){
         if (sessionError) throw sessionError;
 
         let studentId = null;
+        let organizationId = null;
         if (session) {
             report.signedIn = true;
             sessionStorage.setItem("satMathleReport", JSON.stringify(report));
@@ -535,14 +536,16 @@ async function submitAssessment(){
                 .eq("auth_user_id", session.user.id)
                 .single();
             if (profileError) throw profileError;
-            if (!profile || !profile.active || profile.organization_id !== null) {
-                throw new Error("Student profile is not eligible for independent assessment submissions.");
+            if (!profile || !profile.active) {
+                throw new Error("Student profile is not eligible for assessment submissions.");
             }
             studentId = profile.id;
+            organizationId = profile.organization_id;
         }
 
         const payload = {
             student_id: studentId,
+            organization_id: organizationId,
             correct,
             incorrect,
             skipped,

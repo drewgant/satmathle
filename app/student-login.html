@@ -236,6 +236,12 @@ input:focus {
                    required>
         </div>
 
+        <div id="inviteField">
+            <label for="inviteCode">Class, school or district code (optional)</label>
+            <input type="text" id="inviteCode" autocomplete="off" autocapitalize="characters" maxlength="32" placeholder="Enter your enrollment code">
+            <p style="font-size:12px;color:#64748b;margin:-7px 0 18px;">No code? Continue with an independent student account.</p>
+        </div>
+
         <div id="passwordField">
             <label for="password">Password</label>
 
@@ -339,6 +345,8 @@ function setMode(newMode) {
     const isForgot = mode === "forgot";
     const isReset = mode === "reset";
     const isLogin = mode === "login";
+
+    el("inviteField").classList.toggle("hidden", isForgot || isReset);
 
     el("nameField").classList.toggle(
         "hidden", !isRegister
@@ -506,6 +514,19 @@ async function showSignedIn(user) {
             throw new Error("Your student account is not active. Contact SAT Mathle support.");
         }
 
+        const enteredCode = el("inviteCode").value.trim();
+        let pending = null;
+        try { pending = JSON.parse(localStorage.getItem("satMathlePendingInvite")); } catch (_) {}
+        const pendingMatches = pending && pending.email === (account.email || "").toLowerCase() && Date.now()-pending.time < 86400000;
+        const code = enteredCode || (pendingMatches ? pending.code : "");
+        if (pendingMatches || pending?.email === (account.email || "").toLowerCase()) localStorage.removeItem("satMathlePendingInvite");
+        if (code) {
+            const {data:joined,error:joinError} = await supabase.rpc("mathle_redeem_invite",{p_code:code,p_kind:"student"});
+            sessionStorage.setItem("satMathleEnrollmentNotice",joinError
+                ? "You are signed in, but enrollment was not completed: "+joinError.message
+                : "You have joined "+joined.name+". Future assessments will be associated with your organization.");
+        }
+
         sessionStorage.removeItem("satMathleReport");
         sessionStorage.removeItem("satMathleSaveStatus");
         localStorage.removeItem("satMathleReport");
@@ -570,6 +591,10 @@ el("authForm").addEventListener(
 
                 if (error) throw error;
 
+                const enrollmentCode = el("inviteCode").value.trim();
+                if (enrollmentCode) {
+                    localStorage.setItem("satMathlePendingInvite",JSON.stringify({email:email.toLowerCase(),code:enrollmentCode,time:Date.now()}));
+                }
                 if (data.session) {
 
                     await showSignedIn(data.user);
