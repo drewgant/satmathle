@@ -331,6 +331,9 @@ Complete your first Mathle to begin tracking your progress.
 
 </div>
 
+<div class="panel"><h2>Your Achievements &amp; Weekly Consistency</h2><p class="detail">Earn milestones through your own saved assessments. Multiple attempts in one calendar week count as one active week.</p><div class="cards" id="achievementMetrics"></div><div id="achievementBadges" style="display:flex;flex-wrap:wrap;gap:12px"></div></div>
+<div class="panel"><h2>Accuracy Over Time</h2><p class="detail">Correct answers as a percentage of all questions, including skips.</p><div class="chart-container"><canvas id="accuracyChart" role="img" aria-label="Accuracy across saved attempts"></canvas></div><p id="accuracySummary" class="detail"></p></div>
+<div class="panel"><h2>Completion Time Over Time</h2><p class="detail">Time spent per assessment, in minutes. Focus on accuracy as well as speed.</p><div class="chart-container"><canvas id="timeChart" role="img" aria-label="Completion time across saved attempts"></canvas></div><p id="timeSummary" class="detail"></p></div>
 <div class="panel">
 
 <h2>Assessment History</h2>
@@ -576,6 +579,22 @@ el("joinOrganization").addEventListener("submit",async event=>{
     finally{button.disabled=false;}
 });
 
+function renderProgressExtras(records){
+ const weekKey = date => {const d=new Date(date);if(!Number.isFinite(d.getTime()))return null;const day=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate());return Math.floor((day+3*86400000)/604800000);};
+ const weeks=[...new Set(records.filter(r=>r.completed_at).map(r=>weekKey(r.completed_at)).filter(v=>v!==null))].sort((a,b)=>a-b);
+ let best=0,run=0,previous=null;for(const w of weeks){run=previous!==null&&w===previous+1?run+1:1;best=Math.max(best,run);previous=w;}
+ const now=weekKey(new Date()),current=previous===now||previous===now-1?run:0;
+ const scores=records.filter(r=>r.estimated_score!=null&&Number.isFinite(Number(r.estimated_score))).map(r=>Number(r.estimated_score));
+ const growth=scores.length>1?scores[scores.length-1]-scores[0]:0;
+ const metrics=[["Current weekly streak",current],["Longest weekly streak",best],["Active weeks",weeks.length]];
+ el("achievementMetrics").innerHTML=metrics.map(([label,value])=>'<div class="card"><h3>'+label+'</h3><div class="metric">'+value+'</div></div>').join("");
+ const badges=[["First Mathle",records.length>=1],["Five attempts",records.length>=5],["Ten attempts",records.length>=10],["Four-week streak",best>=4],["50-point estimated gain",growth>=50],["Perfect accuracy",records.some(r=>Number(r.correct)===10&&Number(r.incorrect||0)===0&&Number(r.skipped||0)===0)]];
+ el("achievementBadges").innerHTML=badges.map(([label,earned])=>'<span style="padding:10px 14px;border-radius:8px;background:'+(earned?'#dcfce7':'#f1f5f9')+';color:'+(earned?'#166534':'#475569')+'">'+(earned?'✓ Earned: ':'Not yet earned: ')+label+'</span>').join("");
+ const accuracy=records.map(r=>{const n=Number(r.correct||0)+Number(r.incorrect||0)+Number(r.skipped||0);return n?{date:r.completed_at,value:Math.round(100*Number(r.correct||0)/n)}:null;}).filter(Boolean);
+ const timed=records.filter(r=>r.completion_time_seconds!=null&&Number.isFinite(Number(r.completion_time_seconds))&&Number(r.completion_time_seconds)>=0).map(r=>({date:r.completed_at,value:Math.round(Number(r.completion_time_seconds)/6)/10}));
+ function chart(id,summary,items,label,max,unit){const canvas=el(id);if(!items.length||!window.Chart){canvas.parentElement.classList.add("hidden");el(summary).textContent=items.length?"Chart unavailable. See assessment history.":"Complete an assessment to see your progress.";return;}el(summary).textContent="Latest: "+items[items.length-1].value+unit+" · "+items.length+" saved attempts";new Chart(canvas,{type:"line",data:{labels:items.map(x=>formatDate(x.date)),datasets:[{label,data:items.map(x=>x.value),borderColor:"#2563eb",backgroundColor:"rgba(37,99,235,.10)",fill:true,tension:.2,pointRadius:4}]},options:{responsive:true,maintainAspectRatio:false,scales:{y:{min:0,...(max?{max}:{}),title:{display:true,text:label}}}}});}
+ chart("accuracyChart","accuracySummary",accuracy,"Accuracy (%)",100,"%");chart("timeChart","timeSummary",timed,"Minutes",null," min");
+}
 async function loadDashboard(){
 
     try{
@@ -636,6 +655,7 @@ async function loadDashboard(){
 
         setMetric("completed",records.length);
         renderTopicAnalytics(records);
+        renderProgressExtras(records);
 
         if(records.length){
 
