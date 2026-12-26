@@ -19,7 +19,7 @@ async function rpc(name:string,body:Record<string,unknown>,token?:string){
  return data;
 }
 async function stripe(path:string,body?:URLSearchParams,idempotency?:string){
- const headers:Record<string,string>={Authorization:"Bearer "+STRIPE_KEY};
+ const headers:Record<string,string>={Authorization:"Bearer "+STRIPE_KEY,"Stripe-Version":"2026-12-16.endive"};
  if(body)headers["Content-Type"]="application/x-www-form-urlencoded";
  if(idempotency)headers["Idempotency-Key"]=idempotency;
  const result=await fetch("https://api.stripe.com/v1/"+path,{method:body?"POST":"GET",headers,body});
@@ -57,7 +57,7 @@ Deno.serve(async(req:Request)=>{
   }
   if(!session){
     const p=new URLSearchParams({
-     mode:"payment","payment_method_types[0]":"card",
+     mode:"payment",integration_identifier:"sat_mathle_school_qxvmyzpt",
      customer_email:order.email,client_reference_id:order.id,
      "line_items[0][price_data][currency]":"usd","line_items[0][price_data][unit_amount]":String(order.amount),
      "line_items[0][price_data][product_data][name]":"SAT Mathle annual school license",

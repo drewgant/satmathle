@@ -19,7 +19,7 @@ async function rpc(name:string,body:Record<string,unknown>,token?:string){
  return data;
 }
 async function stripe(path:string,body?:URLSearchParams,idempotency?:string){
- const headers:Record<string,string>={Authorization:"Bearer "+STRIPE_KEY};
+ const headers:Record<string,string>={Authorization:"Bearer "+STRIPE_KEY,"Stripe-Version":"2026-12-16.endive"};
  if(body)headers["Content-Type"]="application/x-www-form-urlencoded";
  if(idempotency)headers["Idempotency-Key"]=idempotency;
  const result=await fetch("https://api.stripe.com/v1/"+path,{method:body?"POST":"GET",headers,body});
@@ -60,6 +60,8 @@ Deno.serve(async(req:Request)=>{
      }
      await rpc("mathle_fulfill_checkout",{p_order_id:s.metadata.mathle_order_id,p_session_id:s.id,p_payment_intent:pi.id,p_amount:s.amount_total,p_currency:s.currency,p_live:live});
    }
+ }else if(event.type==="checkout.session.async_payment_failed"&&obj?.metadata?.mathle_order_id){
+   await rpc("mathle_checkout_event",{p_session_id:obj.id,p_payment_intent:null,p_state:"failed",p_live:live});
  }else if(event.type==="checkout.session.expired"&&obj?.metadata?.mathle_order_id){
    await rpc("mathle_checkout_event",{p_session_id:obj.id,p_payment_intent:null,p_state:"expired",p_live:live});
  }else if(event.type==="charge.refunded"&&obj?.refunded&&typeof obj.payment_intent==="string"){
