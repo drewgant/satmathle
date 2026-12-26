@@ -1,8 +1,10 @@
-
 import { questions } from "./questions.js";
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
 const supabaseUrl = "https://yargjfdpdlpkrbuuwjao.supabase.co";
 const supabaseKey = "sb_publishable_qhBwnCswogbfZKsyPCSQDw_IW1Q0Z-x";
+
+const supabase = createClient(supabaseUrl, supabaseKey);
 
 let currentQuestion = 0;
 let answers = new Array(questions.length).fill(null);
@@ -496,6 +498,22 @@ nextBtn.onclick=async()=>{
     );
 
     try {
+        const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+        if (sessionError) throw sessionError;
+
+        let studentId = null;
+        if (session) {
+            const { data: profile, error: profileError } = await supabase
+                .from("students")
+                .select("id, organization_id, active")
+                .eq("auth_user_id", session.user.id)
+                .single();
+            if (profileError) throw profileError;
+            if (!profile || !profile.active || profile.organization_id !== null) {
+                throw new Error("Student profile is not eligible for independent assessment submissions.");
+            }
+            studentId = profile.id;
+        }
 
         const response = await fetch(
             `${supabaseUrl}/rest/v1/results`,
@@ -504,6 +522,7 @@ nextBtn.onclick=async()=>{
 
                 headers: {
                     "apikey": supabaseKey,
+                    ...(session ? { "Authorization": `Bearer ${session.access_token}` } : {}),
                     "Content-Type": "application/json",
                     "Prefer": "return=minimal"
                 },
@@ -512,6 +531,7 @@ nextBtn.onclick=async()=>{
 
                 body: JSON.stringify({
 
+                    student_id: studentId,
                     correct: correct,
 
                     incorrect: incorrect,
@@ -535,19 +555,19 @@ nextBtn.onclick=async()=>{
 
         if(!response.ok){
 
-            console.error(
-                "Supabase save error:",
-                await response.text()
-            );
+            throw new Error(await response.text());
 
         } else {
 
             console.log("SAT Mathle results saved successfully.");
+            sessionStorage.setItem("satMathleSaveStatus", "saved");
 
         }
 
     } catch(error){
 
+        sessionStorage.setItem("satMathleSaveStatus", "failed");
+        alert("Your score is available, but could not be saved to your account or the database.");
         console.error(
             "Unable to save results:",
             error
