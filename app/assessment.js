@@ -97,8 +97,9 @@ function renderQuestion(){
 
     q.choices.forEach((choice,index)=>{
 
-        const div=document.createElement("div");
-
+        const div=document.createElement("button");
+        div.type="button";
+        div.setAttribute("aria-pressed",String(answers[currentQuestion]===letters[index]));
         div.className="answer";
 
         div.innerHTML=choice;
@@ -112,8 +113,8 @@ function renderQuestion(){
             if(submitting) return;
 
             answers[currentQuestion]=letters[index];
-
             renderQuestion();
+            answersDiv.children[index]?.focus();
 
         };
 
@@ -139,8 +140,8 @@ prevBtn.onclick=()=>{
     if(currentQuestion>0){
 
         currentQuestion--;
-
         renderQuestion();
+        questionTitle.tabIndex=-1;questionTitle.focus();
 
     }
 
@@ -153,8 +154,8 @@ nextBtn.onclick=()=>{
     if(currentQuestion<questions.length-1){
 
         currentQuestion++;
-
         renderQuestion();
+        questionTitle.tabIndex=-1;questionTitle.focus();
 
         return;
 
