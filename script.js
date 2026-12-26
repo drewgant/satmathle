@@ -3,13 +3,15 @@ const navLinks = document.querySelector(".nav-links");
 
 if (hamburger && navLinks) {
     hamburger.addEventListener("click", () => {
-        navLinks.classList.toggle("mobile-menu");
+        const open = navLinks.classList.toggle("mobile-menu");
+        hamburger.setAttribute("aria-expanded", String(open));
     });
 }
 
 document.querySelectorAll(".nav-links a").forEach(link => {
     link.addEventListener("click", () => {
         navLinks.classList.remove("mobile-menu");
+        hamburger.setAttribute("aria-expanded", "false");
     });
 });
 

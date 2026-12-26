@@ -19,7 +19,7 @@
 
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=student-login-nav-1">
 
 </head>
 
@@ -35,7 +35,7 @@
 
 </div>
 
-<ul class="nav-links">
+<ul class="nav-links" id="main-navigation">
 
 <li><a href="#home">Home</a></li>
 
@@ -61,12 +61,13 @@ Schedule Demo
 
 </ul>
 
-<div class="hamburger">
-
-<span></span>
-<span></span>
-<span></span>
-
+<div class="nav-actions">
+    <a class="student-login-button" href="app/student-login.html">Student Login</a>
+    <button type="button" class="hamburger" aria-label="Menu" aria-controls="main-navigation" aria-expanded="false">
+        <span></span>
+        <span></span>
+        <span></span>
+    </button>
 </div>
 
 </nav>
@@ -752,6 +753,7 @@ Navigation
 <li><a href="#how">How It Works</a></li>
 
 <li><a href="#faq">FAQ</a></li>
+<li><a href="app/student-login.html">Student Login</a></li>
 
 </ul>
 
@@ -799,7 +801,7 @@ Book a Demo
 
 </footer>
 
-<script src="script.js"></script>
+<script src="script.js?v=student-login-nav-1"></script>
 
 </body>
 
