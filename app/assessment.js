@@ -11,6 +11,9 @@ let answers = new Array(questions.length).fill(null);
 let submitting = false;
 
 const startTime = Date.now();
+const timeLimit = 360;
+let countdown;
+const timer = document.getElementById("timer");
 
 const questionCounter = document.getElementById("questionCounter");
 const questionTitle = document.getElementById("questionTitle");
@@ -143,7 +146,7 @@ prevBtn.onclick=()=>{
 
 };
 
-nextBtn.onclick=async()=>{
+nextBtn.onclick=()=>{
 
     if(submitting) return;
 
@@ -157,7 +160,13 @@ nextBtn.onclick=async()=>{
 
     }
 
+    submitAssessment();
+};
+
+async function submitAssessment(){
+    if(submitting) return;
     submitting = true;
+    clearInterval(countdown);
 
     nextBtn.disabled = true;
     prevBtn.disabled = true;
@@ -241,7 +250,7 @@ nextBtn.onclick=async()=>{
     // =====================================
 
     const elapsedSeconds =
-        Math.floor((Date.now() - startTime) / 1000);
+        Math.min(timeLimit, Math.max(0, Math.floor((Date.now() - startTime) / 1000)));
 
     let speedBonus = 0;
 
@@ -442,6 +451,26 @@ nextBtn.onclick=async()=>{
     // SAVE REPORT LOCALLY
     // =====================================
 
+    // Preserve a snapshot of the actual question metadata. The fingerprint identifies
+    // this question set without pretending it is a database assessment UUID.
+    const fingerprint = JSON.stringify(questions);
+    let version = 2166136261;
+    for (let i = 0; i < fingerprint.length; i++) {
+        version = Math.imul(version ^ fingerprint.charCodeAt(i), 16777619);
+    }
+    const assessmentDetails = {
+        version: "mathle-" + (version >>> 0).toString(16),
+        responses: questions.map((q,i)=>({
+            question_number: i+1,
+            topic: q.topic,
+            skill: q.subtopic,
+            lesson: q.lesson,
+            difficulty: q.difficulty,
+            resource: q.pdf,
+            answer: answers[i] === "S" ? null : answers[i],
+            status: values[i] === 1 ? "correct" : values[i] === 0 ? "skipped" : "incorrect"
+        }))
+    };
     const report = {
 
         score,
@@ -470,19 +499,14 @@ nextBtn.onclick=async()=>{
 
         answers,
 
-        values
+        values,
+        assessmentDetails,
+        signedIn: false
 
     };
 
-    localStorage.setItem(
-        "satMathleReport",
-        JSON.stringify(report)
-    );
-
-    localStorage.setItem(
-        "score",
-        score
-    );
+    sessionStorage.setItem("satMathleReport", JSON.stringify(report));
+    sessionStorage.removeItem("satMathleSaveStatus");
 
     // =====================================
     // SAVE RESULTS TO SUPABASE
@@ -494,7 +518,7 @@ nextBtn.onclick=async()=>{
 
     const timeout = setTimeout(
         () => controller.abort(),
-        5000
+        12000
     );
 
     try {
@@ -503,6 +527,8 @@ nextBtn.onclick=async()=>{
 
         let studentId = null;
         if (session) {
+            report.signedIn = true;
+            sessionStorage.setItem("satMathleReport", JSON.stringify(report));
             const { data: profile, error: profileError } = await supabase
                 .from("students")
                 .select("id, organization_id, active")
@@ -515,54 +541,48 @@ nextBtn.onclick=async()=>{
             studentId = profile.id;
         }
 
-        const response = await fetch(
-            `${supabaseUrl}/rest/v1/results`,
-            {
-                method: "POST",
+        const payload = {
+            student_id: studentId,
+            correct,
+            incorrect,
+            skipped,
+            raw_score: correct - incorrect * 0.33,
+            estimated_score: score,
+            completion_time_seconds: elapsedSeconds,
+            weighted_performance: weightedPerformance,
+            completed_at: new Date().toISOString()
+        };
 
-                headers: {
-                    "apikey": supabaseKey,
-                    ...(session ? { "Authorization": `Bearer ${session.access_token}` } : {}),
-                    "Content-Type": "application/json",
-                    "Prefer": "return=minimal"
-                },
+        const save = body => fetch(`${supabaseUrl}/rest/v1/results`, {
+            method: "POST",
+            headers: {
+                apikey: supabaseKey,
+                ...(session ? { Authorization: `Bearer ${session.access_token}` } : {}),
+                "Content-Type": "application/json",
+                Prefer: "return=minimal"
+            },
+            signal: controller.signal,
+            body: JSON.stringify(body)
+        });
 
-                signal: controller.signal,
-
-                body: JSON.stringify({
-
-                    student_id: studentId,
-                    correct: correct,
-
-                    incorrect: incorrect,
-
-                    skipped: skipped,
-
-                    raw_score: correct - incorrect * 0.33,
-
-                    estimated_score: score,
-
-                    completion_time_seconds: elapsedSeconds,
-
-                    weighted_performance: weightedPerformance,
-
-                    completed_at: new Date().toISOString()
-
-                })
-
+        let response = await save(studentId
+            ? { ...payload, assessment_details: assessmentDetails }
+            : payload);
+        let saveStatus = "saved";
+        if (!response.ok) {
+            const problem = await response.json().catch(() => ({}));
+            // The migration can be applied separately without breaking today's score saves.
+            // Retry ONLY when the API explicitly rejects the unknown column before insert.
+            if (studentId && problem.code === "PGRST204" &&
+                String(problem.message).includes("assessment_details")) {
+                response = await save(payload);
+                if (!response.ok) throw new Error(await response.text());
+                saveStatus = "saved_summary";
+            } else {
+                throw new Error(problem.message || "Result save failed (" + response.status + ")");
             }
-        );
-
-        if(!response.ok){
-
-            throw new Error(await response.text());
-
-        } else {
-
-            console.log("SAT Mathle results saved successfully.");
-            sessionStorage.setItem("satMathleSaveStatus", "saved");
-
         }
+        sessionStorage.setItem("satMathleSaveStatus", saveStatus);
 
     } catch(error){
 
@@ -581,6 +601,18 @@ nextBtn.onclick=async()=>{
 
     }
 
-};
+}
+
+function tick(){
+    const seconds = Math.max(0, timeLimit - Math.floor((Date.now() - startTime) / 1000));
+    timer.textContent = String(Math.floor(seconds/60)).padStart(2,"0") + ":" +
+        String(seconds%60).padStart(2,"0");
+    if (seconds === 0) submitAssessment();
+}
 
 renderQuestion();
+countdown = setInterval(tick, 250);
+tick();
+document.addEventListener("visibilitychange", () => {
+    if (!submitting && !document.hidden) tick();
+});

@@ -766,6 +766,12 @@ Try Again
 
 </a>
 
+<a href="student-login.html" id="studentPortalLink" class="actionButton">
+Student Portal
+</a>
+
+<p id="saveStatus" role="status" style="width:100%;line-height:1.5;margin-top:12px;"></p>
+
 </div>
 
 </div><div class="section">
@@ -860,17 +866,30 @@ import { questions } from "./questions.js";
 
 const report =
 JSON.parse(
-localStorage.getItem("satMathleReport")
+sessionStorage.getItem("satMathleReport")
 );
 
 if(!report){
 
-location.href="assessment.html";
+location.replace("assessment.html");
+throw new Error("No assessment report in this tab.");
 
 }
 
 const score =
 report.score;
+
+const saved = sessionStorage.getItem("satMathleSaveStatus");
+const portalLink = document.getElementById("studentPortalLink");
+if (report.signedIn) {
+    portalLink.href = "student-dashboard.html";
+    portalLink.textContent = "My Dashboard";
+}
+document.getElementById("saveStatus").textContent =
+    saved === "saved" ? (report.signedIn ? "Result saved to your account." : "Result recorded. Log in before your next assessment to build your personal history.") :
+    saved === "saved_summary" ? "Score saved to your account. Detailed topic tracking is not yet enabled." :
+    saved === "failed" ? "Your score is available here, but did not save to the database." :
+    "Database save status unavailable.";
 const gauge=document.getElementById("scoreGauge");
 const gaugeScore=document.getElementById("gaugeScore");
 gauge.style.setProperty("--deg",((score-200)/600*360)+"deg");
@@ -998,6 +1017,10 @@ scoreText.textContent="Elite Performance";
 percentile.textContent="99th Percentile";
 
 }
+
+// The existing percentile bands are illustrative, not nationally normed.
+percentile.textContent = "Illustrative estimate: " + percentile.textContent;
+percentile.title = "Not based on a validated national comparison sample.";
 
 const reviewContainer = document.getElementById("reviewContainer");
 const emojiGrid = document.getElementById("emojiGrid");

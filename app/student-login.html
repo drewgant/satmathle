@@ -467,52 +467,55 @@ el("showPassword").addEventListener(
     }
 );
 
-function showSignedIn(user) {
+let openingAccount = false;
 
-    setMode("login");
+async function showSignedIn(user) {
+    if (openingAccount || mode === "reset") return;
+    openingAccount = true;
+    try {
+        const { data: verified, error: authError } = await supabase.auth.getUser();
+        if (authError || !verified.user || verified.user.id !== user.id) {
+            throw authError || new Error("Your session has expired. Log in again.");
+        }
+        const account = verified.user;
+        const findProfile = () => supabase.from("students")
+            .select("id, active")
+            .eq("auth_user_id", account.id)
+            .maybeSingle();
 
-    el("pageTitle").textContent =
-        "Welcome to SAT Mathle";
+        let { data: student, error } = await findProfile();
+        if (error) throw error;
 
-    el("pageSubtitle").textContent =
-        "You are successfully signed in.";
+        if (!student) {
+            const names = (account.user_metadata?.full_name || "").trim().split(/\s+/);
+            const { error: createError } = await supabase.from("students").insert({
+                auth_user_id: account.id,
+                first_name: names[0] || "Student",
+                last_name: names.slice(1).join(" "),
+                email: account.email,
+                organization_id: null,
+                active: true,
+                paid_access: false
+            });
+            if (createError && createError.code !== "23505") throw createError;
+            const found = await findProfile();
+            if (found.error) throw found.error;
+            student = found.data;
+        }
+        if (!student || student.active !== true) {
+            throw new Error("Your student account is not active. Contact SAT Mathle support.");
+        }
 
-    el("authForm").classList.add("hidden");
-    el("registerLink").classList.add("hidden");
-    el("forgotLink").classList.add("hidden");
-    el("loginLink").classList.add("hidden");
-
-    showMessage(
-        "Your account is active. Your personal dashboard is coming soon."
-    );
-
-    if (!el("signOutButton")) {
-
-        const button =
-            document.createElement("button");
-
-        button.id = "signOutButton";
-        button.className = "primary-button";
-        button.textContent = "Sign Out";
-
-        button.addEventListener("click", async () => {
-
-            const { error } =
-                await supabase.auth.signOut();
-
-            if (error) {
-                showMessage(error.message, "error");
-                return;
-            }
-
-            window.location.replace(redirectUrl);
-
-        });
-
-        el("authForm").after(button);
-
+        sessionStorage.removeItem("satMathleReport");
+        sessionStorage.removeItem("satMathleSaveStatus");
+        localStorage.removeItem("satMathleReport");
+        localStorage.removeItem("score");
+        window.location.replace("student-dashboard.html");
+    } catch (error) {
+        showMessage("Unable to open your student account: " + error.message, "error");
+    } finally {
+        openingAccount = false;
     }
-
 }
 
 el("authForm").addEventListener(
@@ -569,7 +572,7 @@ el("authForm").addEventListener(
 
                 if (data.session) {
 
-                    showSignedIn(data.user);
+                    await showSignedIn(data.user);
 
                 } else {
 
@@ -593,7 +596,7 @@ el("authForm").addEventListener(
 
                 if (error) throw error;
 
-                showSignedIn(data.user);
+                await showSignedIn(data.user);
 
             } else if (mode === "forgot") {
 
@@ -680,7 +683,10 @@ supabase.auth.onAuthStateChange(
             mode !== "reset"
         ) {
 
-            showSignedIn(session.user);
+            // Run outside the auth callback to avoid waiting on its internal lock.
+            setTimeout(() => {
+                if (mode !== "reset") showSignedIn(session.user);
+            }, 0);
 
         }
 

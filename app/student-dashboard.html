@@ -178,6 +178,13 @@ footer{
     font-size:13px;
 }
 
+.topic-row{margin:20px 0;}
+.topic-label{display:flex;justify-content:space-between;gap:10px;font-size:14px;flex-wrap:wrap;}
+.topic-track{height:10px;background:#e2e8f0;border-radius:8px;overflow:hidden;margin-top:8px;}
+.topic-fill{height:100%;background:#2563eb;border-radius:8px;}
+.topic-detail{font-size:13px;color:#64748b;margin-top:6px;}
+.skill-row{border-top:1px solid #e2e8f0;padding:16px 0;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+.skill-row a{font-weight:700;color:#1d4ed8;text-decoration:none;}
 @media(max-width:600px){
 
     header{
@@ -266,9 +273,9 @@ Loading your student dashboard...
 </div>
 
 <div class="card">
-<h3>Mathles Completed</h3>
+<h3>Assessments Completed</h3>
 <div class="metric" id="completed">0</div>
-<div class="detail">Total saved assessments</div>
+<div class="detail">All saved attempts, including retakes</div>
 </div>
 
 <div class="card">
@@ -343,9 +350,15 @@ Complete your first Mathle to begin tracking your progress.
 
 <h2>Performance by Math Category</h2>
 
-<p style="color:#64748b;line-height:1.7;">
-Individual topic and skill analytics will become available once question-level assessment tracking is connected.
-</p>
+<p id="topicStatus" style="color:#64748b;line-height:1.7;">Topic analysis will appear after an assessment records question-level data.</p>
+<div id="topicRows"></div>
+
+</div>
+
+<div class="panel">
+<h2>Specific Skills to Practice</h2>
+<p id="skillStatus" style="color:#64748b;line-height:1.7;">Your recommended review lessons appear here after you have recorded question-level results.</p>
+<div id="skillRows"></div>
 
 </div>
 
@@ -437,9 +450,94 @@ el("logoutButton").onclick = async () => {
         return;
     }
 
+    sessionStorage.removeItem("satMathleReport");
+    sessionStorage.removeItem("satMathleSaveStatus");
+    localStorage.removeItem("satMathleReport");
+    localStorage.removeItem("score");
     window.location.replace("student-login.html");
 
 };
+
+function renderTopicAnalytics(records){
+    const topics = new Map();
+    const skills = new Map();
+    let detailed = 0;
+
+    function tally(map, key, row){
+        const item = map.get(key) || {name:key, correct:0, incorrect:0, skipped:0, resource:null, lesson:null};
+        item[row.status]++;
+        if (row.status !== "correct") {
+            item.resource = row.resource;
+            item.lesson = row.lesson;
+        }
+        map.set(key, item);
+    }
+    for (const record of records) {
+        const rows = record.assessment_details?.responses;
+        if (!Array.isArray(rows) || !rows.length) continue;
+        detailed++;
+        for (const row of rows) {
+            if (!row || !["correct","incorrect","skipped"].includes(row.status)) continue;
+            tally(topics, String(row.topic || "Other"), row);
+            tally(skills, String(row.skill || row.topic || "Other"), row);
+        }
+    }
+    const total = item => item.correct + item.incorrect + item.skipped;
+    const percent = item => Math.round(100 * item.correct / total(item));
+    const summary = item => item.correct + " correct · " + item.incorrect + " incorrect · " + item.skipped + " skipped";
+    if (!topics.size) return;
+
+    el("topicStatus").textContent = "Based on " + detailed + " of " + records.length + " saved attempts with question-level data. Skips count toward total questions.";
+    [...topics.values()].sort((a,b)=>percent(a)-percent(b)).forEach(item=>{
+        const box = document.createElement("div");
+        box.className = "topic-row";
+        const label = document.createElement("div");
+        label.className = "topic-label";
+        const name = document.createElement("strong");
+        name.textContent = item.name;
+        const value = document.createElement("span");
+        value.textContent = percent(item) + "% (" + item.correct + "/" + total(item) + ")";
+        label.append(name,value);
+        const track = document.createElement("div");
+        track.className = "topic-track";
+        const fill = document.createElement("div");
+        fill.className = "topic-fill";
+        fill.style.width = percent(item) + "%";
+        fill.style.background = percent(item) >= 80 ? "#16a34a" : percent(item) >= 60 ? "#2563eb" : "#d97706";
+        track.append(fill);
+        const detail = document.createElement("div");
+        detail.className = "topic-detail";
+        detail.textContent = summary(item);
+        box.append(label,track,detail);
+        el("topicRows").append(box);
+    });
+
+    const weak = [...skills.values()].filter(x=>x.incorrect+x.skipped>0)
+        .sort((a,b)=>percent(a)-percent(b) || (b.incorrect+b.skipped)-(a.incorrect+a.skipped));
+    el("skillStatus").textContent = weak.length ? "Focus on skills with missed or skipped questions." : "No missed or skipped questions in the recorded attempts.";
+    for (const item of weak) {
+        const box = document.createElement("div");
+        box.className = "skill-row";
+        const info = document.createElement("div");
+        const heading = document.createElement("strong");
+        heading.textContent = item.name;
+        const detail = document.createElement("div");
+        detail.className = "topic-detail";
+        detail.textContent = summary(item) + (item.lesson ? " · " + item.lesson : "");
+        info.append(heading,detail);
+        box.append(info);
+        // Links are limited to existing same-origin lesson PDF paths, not arbitrary user input.
+        if (typeof item.resource === "string" && /^pdfs\/[a-zA-Z0-9_-]+\.pdf$/.test(item.resource)) {
+            const link = document.createElement("a");
+            link.href = item.resource;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.textContent = "Review lesson";
+            box.append(link);
+        }
+        el("skillRows").append(box);
+    }
+}
 
 async function loadDashboard(){
 
@@ -468,9 +566,7 @@ async function loadDashboard(){
 
         if(!student){
 
-            el("status").textContent =
-                "Your login is active, but your student profile has not been connected yet.";
-
+            window.location.replace("student-login.html");
             return;
 
         }
@@ -499,6 +595,7 @@ async function loadDashboard(){
         const records = results || [];
 
         setMetric("completed",records.length);
+        renderTopicAnalytics(records);
 
         if(records.length){
 
