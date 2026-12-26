@@ -627,7 +627,7 @@ grid-template-columns:1fr;
     outline-offset: 3px;
 }
 .hamburger { background: transparent; border: 0; }
-@media (max-width: 1420px) {
+@media (max-width: 1550px) {
     .nav-links { display: none; }
     .nav-links.mobile-menu {
         display: flex;
@@ -655,3 +655,6 @@ grid-template-columns:1fr;
     .logo img { max-width: 132px; height: auto; max-height: 52px; display: block; }
     .student-login-button { padding: 8px 10px; font-size: 13px; }
 }
+
+/* Public captioned demos */
+.hero-buttons{margin-bottom:20px}.hero-demo-links{display:flex;align-items:center;gap:9px 16px;flex-wrap:wrap;font-size:15px;color:#475569;font-weight:600}.hero-demo-links a{color:#1d4ed8;font-weight:750;text-decoration:underline;text-underline-offset:3px}.demo-section{background:#eef4ff;scroll-margin-top:90px;padding:76px 0}.demo-section .section-title{margin-bottom:32px}.demo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}.demo-card{background:white;border:1px solid #d8e4f5;border-radius:16px;overflow:hidden;box-shadow:0 12px 26px #153b7612}.demo-video{padding:8px;background:#15223a}.demo-video video{display:block;aspect-ratio:16/9;width:100%;background:#15223a;border-radius:7px}.demo-copy{padding:24px}.demo-duration{font-size:12px;font-weight:700;color:#64748b}.demo-copy h3{font-size:25px;line-height:1.18;letter-spacing:-.5px;margin:7px 0 9px}.demo-copy p{font-size:15px;line-height:1.55;margin:0 0 18px}.demo-link{display:block;margin-bottom:12px;color:#1d4ed8;font-weight:700;font-size:14px;text-decoration:underline;text-underline-offset:3px}.demo-cta{display:inline-flex;background:#2563eb;color:white;padding:10px 15px;border-radius:8px;font-weight:700;font-size:14px}.demo-cta:hover{background:#1d4ed8}.demo-note{text-align:center;font-size:13px;margin-top:18px;color:#62738b}.demo-link:focus-visible,.demo-cta:focus-visible,.hero-demo-links a:focus-visible{outline:3px solid #f2a72c;outline-offset:3px}@media(max-width:1000px){.hero-demo-links{justify-content:center}}@media(max-width:720px){.demo-grid{grid-template-columns:1fr}.demo-section{padding:52px 0}.demo-copy{padding:20px}.demo-copy h3{font-size:22px}}
