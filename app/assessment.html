@@ -2,14 +2,7 @@
 <html lang="en">
 
 <head>
-<!-- Google Analytics -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-DJSE9BBXKZ"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', 'G-DJSE9BBXKZ');
-</script>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
@@ -176,8 +169,10 @@ background:#94a3b8;
 cursor:not-allowed;
 }
 
+.answer{background:white;color:#0f172a;text-align:left;font-weight:500;width:100%}.answer.selected{color:white;background:#2563eb}.answer:hover:not(.selected){color:#0f172a}@media(max-width:600px){header{padding:12px 16px}.card{padding:20px}.progressBar{gap:4px}.step{width:26px;height:26px;font-size:12px}#questionText{font-size:18px}.buttons button{padding:12px;font-size:15px}}
 </style>
 
+<link rel="stylesheet" href="/accessibility.css">
 </head>
 
 <body>
@@ -193,7 +188,7 @@ cursor:not-allowed;
 
 </div>
 
-<div id="timer">
+<div id="timer" role="timer" aria-label="Time remaining">
 06:00
 </div>
 
@@ -203,7 +198,7 @@ cursor:not-allowed;
 
 <div class="card">
 
-<div class="progressText" id="questionCounter">
+<div class="progressText" id="questionCounter" role="status" aria-live="polite">
 Question 1 of 10
 </div>
 
@@ -230,7 +225,7 @@ Loading...
 Loading Question...
 </div>
 
-<div id="answers" class="answers"></div>
+<div id="answers" class="answers" role="group" aria-labelledby="questionTitle"></div>
 
 <div class="buttons">
 
@@ -247,7 +242,7 @@ Next ▶
 </div>
 
 </div>
-<script type="module" src="assessment.js?v=org-enrollment-1"></script>
+<script type="module" src="assessment.js?v=keyboard-2"></script>
 
 </body>
 
