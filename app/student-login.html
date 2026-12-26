@@ -726,6 +726,7 @@ const queryParams = new URLSearchParams(
     window.location.search
 );
 
+if(queryParams.get("register")==="1"&&!recoveryLink)setMode("register");
 const authError =
     hashParams.get("error_description") ||
     queryParams.get("error_description");

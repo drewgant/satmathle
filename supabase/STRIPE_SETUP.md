@@ -1,0 +1,13 @@
+# SAT Mathle payments
+The public site supports organization access requests, approval-based 30-day pilots, manual annual invoice/PO licenses, and nonprofit access. A standalone school license is USD $5,000 for one year, paid once and manually renewed. Districts use custom quotes. Independent students retain access to the sample assessment. No recurring billing or tax settings are configured.
+
+## Stripe Checkout (off by default)
+The Edge Functions `mathle-checkout` (JWT required) and `mathle-stripe-webhook` (Stripe signature required) are deployed. The school checkout amount is server-controlled. Payment activation occurs only after a signature-verified webhook and retrieval of the settled payment from Stripe. Test-mode payments never create a real organization.
+
+1. Configure a Stripe test-mode API key in Supabase Edge Function secrets as `STRIPE_SECRET_KEY`. Use a least-privilege restricted key that permits Checkout Sessions and PaymentIntents/Charges access.
+2. Configure a Stripe test webhook destination for the project endpoint `https://yargjfdpdlpkrbuuwjao.supabase.co/functions/v1/mathle-stripe-webhook`. Select `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.expired`, `charge.refunded`, and `charge.dispute.created`. Store its test signing secret directly in Supabase as `STRIPE_WEBHOOK_SECRET`. Never commit secrets or paste them into chat.
+3. Set `MATHLE_ENABLE_TEST_CHECKOUT=true`; the platform administrator's dashboard will display test checkout. Verify with Stripe's documented test card, check test payment status and confirm no live license is created.
+4. Before live activation, confirm Stripe account identity, business payout configuration, applicable sales tax treatment, terms/refund and school privacy requirements. Configure separate live-mode Stripe credentials and the equivalent live webhook. Set `MATHLE_ENABLE_TEST_CHECKOUT=false` and `MATHLE_ENABLE_LIVE_CHECKOUT=true` only after approval and testing. The public school checkout remains unavailable until this flag and both live credentials are set.
+5. On an approved full refund or an open dispute on the current paid order, future institutional submissions and enrollments are suspended; prior reports remain accessible. Review partial refunds and resolved disputes manually. Invoice renewals must be recorded only after payment has been received.
+
+All financial and enrollment details remain in the authorized database; the client uses Stripe-hosted Checkout and never receives card numbers or Stripe secret keys. The two Edge Function sources and SQL migrations in this repository are the source of truth. 

@@ -249,7 +249,7 @@ Loading your student dashboard...
 <h1 id="welcomeName">Welcome to SAT Mathle</h1>
 
 <p>Measure. Track. Improve. Your personal SAT Math performance dashboard.</p>
-<a class="primary-button" href="assessment.html">Start Assessment</a>
+<a class="primary-button" data-assessment-link href="assessment.html">Start Assessment</a>
 <a href="dashboard.html" style="display:inline-block;margin:20px 12px;color:#1d4ed8;font-weight:700;">Educator Portal</a>
 </div>
 
@@ -383,7 +383,7 @@ Complete your first Mathle to begin tracking your progress.
 
 <p>Complete your next assessment and track your progress.</p>
 
-<a class="primary-button" href="assessment.html">
+<a class="primary-button" data-assessment-link href="assessment.html">
 Start Assessment
 </a>
 
@@ -556,7 +556,10 @@ async function loadEnrollment(){
     const {data,error}=await supabase.rpc("mathle_student_organization");
     if(error){el("enrollmentContext").textContent="Enrollment information is temporarily unavailable.";return;}
     const nodes=data?.path||[];
-    el("enrollmentContext").textContent=nodes.length ? nodes.map(n=>n.name).join(" › ") : "Independent student — join with an invitation code from your teacher, school or district.";
+    const license=data?.license;
+    const active=!nodes.length||license?.status==="active";
+    el("enrollmentContext").textContent=nodes.length ? nodes.map(n=>n.name).join(" › ")+(license?.status==="active"?(license.valid_until?" · License ends "+new Date(license.valid_until).toLocaleDateString():" · Active license"):" · Organization license inactive or expired. Contact your educator.") : "Independent student — free sample assessment. Join with an invitation code from your teacher, school or district.";
+    for(const a of document.querySelectorAll("a[data-assessment-link]")){if(active){a.href="assessment.html";a.removeAttribute("aria-disabled");a.style.opacity="1";}else{a.removeAttribute("href");a.setAttribute("aria-disabled","true");a.style.opacity=".55";}}
 }
 el("joinOrganization").addEventListener("submit",async event=>{
     event.preventDefault();

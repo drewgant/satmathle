@@ -2,6 +2,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 const db=createClient("https://yargjfdpdlpkrbuuwjao.supabase.co","sb_publishable_qhBwnCswogbfZKsyPCSQDw_IW1Q0Z-x");
 const el=id=>document.getElementById(id);
 const label={platform_admin:"Platform Administrator",district_admin:"District Administrator",school_admin:"School Administrator",teacher:"Teacher",student:"Student",district:"District",school:"School",class:"Class"};
+let checkoutMode=null, checkoutAvailable=false, existingInvoiceOrg=null;
 let context={platform_admin:false,organizations:[]}, selected=null, offset=0, roster=[], chart=null, requestId=0, currentUser=null;
 const pageSize=50;
 const fmt=v=>v==null?"—":Number(v).toLocaleString("en-US",{maximumFractionDigits:1});
@@ -59,6 +60,10 @@ async function loadContext(preferred){
  show("scopePanel",list.length>0);
  selected=context.organizations.find(o=>o.id===el("scope").value)||null;
  show("roleBadge",context.platform_admin||!!selected);
+ show("newRequestPanel",!context.platform_admin);
+ show("requestQueue",true);
+ text("requestQueueTitle",context.platform_admin?"Pilot & License Requests":"Your Access Requests");
+ text("requestQueueDescription",context.platform_admin?"Pending requests are shown first. Approve a pilot, complimentary license, or an annual invoice only after payment has been received.":"You can return here to check your request. When approved, the organization appears automatically in your dashboard.");
  text("roleBadge",context.platform_admin?label.platform_admin:selected?label[selected.role]:"");
  updateCreate();
  show("emptyScope",!selected);
@@ -66,7 +71,7 @@ async function loadContext(preferred){
  if(!selected){
     text("title",context.platform_admin?"Platform Administration":"Educator Dashboard");
     text("emptyTitle",context.platform_admin?"Set up your first organization":"No educator assignments yet");
-    text("emptyText",context.platform_admin?"Create a district or standalone school above. Then create classes and issue enrollment codes.":"Redeem your staff invitation above. A student account alone does not grant educator access.");
+    text("emptyText",context.platform_admin?"Create a complimentary district or school, or approve an institutional request above.":"Request your free pilot or license above, or redeem an existing staff invitation.");
     status(""); return;
  }
  await loadScope(true);
@@ -82,9 +87,9 @@ async function loadScope(reset=false){
  text("comparisonTitle",org.type==="district"?"School Comparison":org.type==="school"?"Class Comparison":"Class Enrollment");
  status("Loading organization data...");
  try{
- const [data,invites,staff]=await Promise.all([rpc("educator_overview",{p_org_id:scopeId,p_offset:offset,p_limit:pageSize}),rpc("list_invites",{p_organization_id:scopeId}),org.role==="teacher"?Promise.resolve([]):rpc("staff_list",{p_org_id:scopeId})]);
+ const [data,invites,staff,lic]=await Promise.all([rpc("educator_overview",{p_org_id:scopeId,p_offset:offset,p_limit:pageSize}),rpc("list_invites",{p_organization_id:scopeId}),org.role==="teacher"?Promise.resolve([]):rpc("staff_list",{p_org_id:scopeId}),rpc("get_license",{p_org_id:scopeId})]);
  if(id!==requestId)return;
- render(data);renderInvites(invites);renderStaff(staff);status("");
+ render(data);renderInvites(invites);renderStaff(staff);renderLicense(lic,org);status("");
  }catch(error){if(id===requestId)status(error.message,true);}
 }
 function render(d){
@@ -152,11 +157,112 @@ formHandler("createInvite","inviteStatus",async()=>{
 });
 el("copyCode").onclick=async()=>{try{await navigator.clipboard.writeText(el("newCode").textContent);text("copyStatus","Code copied.");}catch(e){text("copyStatus","Select and copy the code above.");}};
 el("logout").onclick=async()=>{const {error}=await db.auth.signOut();if(error){status(error.message,true);return;}sessionStorage.removeItem("satMathleReport");sessionStorage.removeItem("satMathleSaveStatus");location.replace("login.html");};
+
+const requestNames={pilot:"30-day pilot",invoice:"Annual school invoice / purchase order",district_quote:"District quote",nonprofit:"Complimentary nonprofit access",card:"Annual school card payment ($5,000)"};
+function setRequestKinds(preferred){
+ const role=el("requestRole").value;
+ const choices=[{value:"pilot",label:"30-day free pilot"},{value:"nonprofit",label:"Complimentary nonprofit access"}];
+ if(role==="school_admin"){
+   choices.push({value:"invoice",label:"Annual school license — invoice/PO ($5,000)"});
+   if(checkoutAvailable&&checkoutMode==="live")choices.push({value:"card",label:"Annual school license — credit card ($5,000)"});
+ }else if(role==="district_admin")choices.push({value:"district_quote",label:"Request customized district quote"});
+ setOptions("requestKind",choices,preferred||el("requestKind").value);
+ if(preferred==="card"&&!(checkoutAvailable&&checkoutMode==="live"))el("requestKind").value="invoice";
+ show("classField",role==="teacher");el("requestClassName").required=role==="teacher";
+ el("requestNotes").placeholder=role==="district_admin"?"Number of schools, estimated enrollment":"Number of students, preferred start date";
+ updateRequestButton();
+}
+function updateRequestButton(){
+ const card=el("requestKind").value==="card";
+ text("requestSubmit",card?"Continue to Secure Card Checkout":"Submit Request");
+ text("checkoutHint",el("requestRole").value==="school_admin"&&!(checkoutAvailable&&checkoutMode==="live")?"Card checkout is not yet enabled. You can request an invoice or pilot now.":card?"One-time annual payment via Stripe. No automatic renewal.":"No payment is collected for an access request.");
+}
+el("requestRole").onchange=()=>{existingInvoiceOrg=null;setRequestKinds();};el("requestKind").onchange=()=>{existingInvoiceOrg=null;updateRequestButton();};el("requestOrgName").oninput=()=>{existingInvoiceOrg=null;};
+async function loadCheckout(){
+ try{
+  const {data,error}=await db.functions.invoke("mathle-checkout",{body:{action:"availability"}});
+  if(error)throw error;
+  checkoutAvailable=!!data.available;checkoutMode=data.mode;
+ }catch(_){checkoutAvailable=false;checkoutMode=null;}
+ show("testPurchasePanel",context.platform_admin&&checkoutAvailable&&checkoutMode==="test");
+ let choice={};
+ try{choice=JSON.parse(localStorage.getItem("satMathleRequestChoice")||"{}");localStorage.removeItem("satMathleRequestChoice");}catch(_){}
+ if(choice.time&&Date.now()-choice.time<24*60*60*1000&&["teacher","school_admin","district_admin"].includes(choice.role))el("requestRole").value=choice.role;
+ setRequestKinds(choice.kind);
+ if(selected) {try{renderLicense(await rpc("get_license",{p_org_id:selected.id}),selected);}catch(_){}}
+}
+async function startCheckout(schoolName,orgId){
+ const {data,error}=await db.functions.invoke("mathle-checkout",{body:{action:"start",school_name:schoolName,organization_id:orgId}});
+ if(error)throw new Error("Unable to open card checkout. Request an invoice or contact SAT Mathle.");
+ if(data.completed){status(data.message);await loadOrders();return;}
+ if(!data.url||new URL(data.url).hostname!=="checkout.stripe.com")throw new Error("Checkout did not return a secure Stripe URL.");
+ location.assign(data.url);
+}
+formHandler("accessRequestForm","requestStatus",async()=>{
+ const role=el("requestRole").value,kind=el("requestKind").value;
+ if(kind==="card"){await startCheckout(el("requestOrgName").value.trim(),null);return;}
+ await rpc("submit_access_request",{p_role:role,p_kind:kind,p_name:el("contactName").value,p_organization:el("requestOrgName").value,p_class:role==="teacher"?el("requestClassName").value:null,p_notes:el("requestNotes").value,p_existing_org:kind==="invoice"?existingInvoiceOrg:null});
+ existingInvoiceOrg=null;
+ text("requestStatus","Request submitted. Check your dashboard for approval.");el("requestOrgName").value="";el("requestClassName").value="";el("requestNotes").value="";await loadRequests();
+});
+formHandler("testPurchaseForm","testPurchaseStatus",async()=>startCheckout(el("testSchoolName").value.trim(),null));
+async function loadRequests(){
+ try{
+  const items=await rpc("access_requests");
+  const rows=clearRows("requestRows",items.length?"":"No access requests yet.",7);
+  for(const x of items){
+    const actions=document.createElement("div");actions.style.display="flex";actions.style.gap="6px";actions.style.flexWrap="wrap";
+    const s=document.createElement("span");s.textContent=x.status[0].toUpperCase()+x.status.slice(1);actions.append(s);
+    if(context.platform_admin&&x.status==="pending"){
+      const decision=x.request_kind==="pilot"?"pilot":x.request_kind==="nonprofit"?"complimentary":"annual";
+      const title=decision==="pilot"?"Approve 30-day pilot":decision==="complimentary"?"Approve complimentary":"Confirm paid annual";
+      actions.append(actionButton(title,async()=>{
+       const question=decision==="annual"?"Confirm that payment has been received outside SAT Mathle. Activate one year of institutional access?":"Approve "+x.organization_name+" for "+(decision==="pilot"?"a 30-day pilot":"complimentary access")+"? A new organization and scoped staff access will be created.";
+       if(!confirm(question))return;
+       try{await rpc("decide_access_request",{p_request_id:x.id,p_decision:decision});await loadContext();await loadRequests();}catch(e){status(e.message,true);}
+      }));
+      actions.append(actionButton("Decline",async()=>{if(!confirm("Decline this request?"))return;try{await rpc("decide_access_request",{p_request_id:x.id,p_decision:"decline"});await loadRequests();}catch(e){status(e.message,true);}}));
+    }
+    addRow(rows,[x.organization_name+(x.existing_organization_id?" (renewal)":""),x.contact_name+" ("+x.contact_email+")",label[x.requested_role],requestNames[x.request_kind],date(x.created_at),[x.class_name,x.notes].filter(Boolean).join(" — ")||"—",actions]);
+  }
+ }catch(e){status("Unable to load access requests: "+e.message,true);}
+}
+el("refreshRequests").onclick=loadRequests;
+async function loadOrders(){
+ try{
+  const items=await rpc("school_orders");show("ordersPanel",context.platform_admin||items.length>0||!!new URLSearchParams(location.search).get("checkout"));
+  const rows=clearRows("orderRows",items.length?"":"No card payments yet.",5);
+  for(const x of items)addRow(rows,[x.school_name,"$"+(x.amount_cents/100).toLocaleString("en-US"),x.live_mode?"Live":"Test",date(x.created_at),x.status.replaceAll("_"," ")]);
+ }catch(e){text("paymentStatus","Card payment history unavailable: "+e.message);}
+}
+el("refreshOrders").onclick=loadOrders;
+function renderLicense(l,org){
+ const k={pilot:"30-day free pilot",annual:"Annual institutional license",complimentary:"Administrator-approved complimentary access"};
+ const state=l.status||"unavailable";
+ text("licenseSummary",(k[l.kind]||"License")+" · "+state[0].toUpperCase()+state.slice(1)+(l.valid_until?" · Ends "+date(l.valid_until):""));
+ text("licenseNotice",state==="active"?"Students can enroll and save organization results while this license is active.":"New enrollments, assessment saves and new subgroups are paused. Existing reports remain available.");
+ const controls=el("licenseActions");controls.replaceChildren();
+ if(context.platform_admin){
+  for(const [action,name] of [[state==="suspended"?"restore":"suspend",state==="suspended"?"Restore license":"Suspend license"],["annual","Record paid annual renewal"],["complimentary","Grant complimentary access"]]){
+   const btn=document.createElement("button");btn.className="secondary";btn.type="button";btn.textContent=name;btn.onclick=async()=>{
+    if(!confirm(action==="annual"?"Confirm payment has been received. Add one year of access?":name+" for the entire root organization?"))return;
+    try{await rpc("manage_license",{p_org_id:org.id,p_action:action});await loadScope();}catch(e){text("licenseStatus",e.message);}
+   };controls.append(btn);
+  }
+ }else if(org.role==="school_admin"&&org.type==="school"&&!org.parent_id){
+  const btn=document.createElement("button");btn.className="secondary";btn.type="button";btn.textContent=checkoutAvailable&&checkoutMode==="live"?"Buy / Renew Annual License":"Request Annual Invoice";
+  btn.onclick=async()=>{
+   if(checkoutAvailable&&checkoutMode==="live"){try{await startCheckout(org.name,org.id);}catch(e){text("licenseStatus",e.message);}}
+   else{el("requestRole").value="school_admin";setRequestKinds("invoice");el("requestOrgName").value=org.name;existingInvoiceOrg=org.id;el("requestNotes").value="Renew or upgrade existing school license";el("newRequestPanel").scrollIntoView({behavior:"smooth"});}
+  };controls.append(btn);
+ }
+}
+
 async function init(){
  try{
  const {data,error}=await db.auth.getUser();
  if(error||!data.user){location.replace("login.html");return;}
- currentUser=data.user;show("portal",true);await loadContext();
+ currentUser=data.user;show("portal",true);el("contactName").value=data.user.user_metadata?.full_name||"";await loadContext();await Promise.all([loadCheckout(),loadRequests(),loadOrders()]);const checkoutResult=new URLSearchParams(location.search).get("checkout");if(checkoutResult==="complete")text("paymentStatus","Payment submitted. Refresh to see verified payment and automatic activation.");else if(checkoutResult==="canceled")text("paymentStatus","Checkout canceled; no license was activated.");
  }catch(error){status("Unable to load the educator portal: "+error.message,true);}
 }
 init();

@@ -11,20 +11,35 @@ main{max-width:1270px;margin:auto;padding:32px 22px 80px}h1{font-size:32px;line-
 @media(max-width:900px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.cols{grid-template-columns:1fr}.wide{grid-column:auto}}@media(max-width:480px){header{padding:11px 12px}header img{height:42px}header a{font-size:12px}main{padding:22px 12px 60px}h1{font-size:26px}.panel,.card{padding:15px}.metrics{gap:8px}.metric-value{font-size:25px}.metric-label{font-size:12px}.chartbox{height:230px}}
 </style></head>
 <body>
-<header><a href="/" aria-label="SAT Mathle home"><img src="/images/satmathle-logo.png" alt="SAT Mathle"></a><div><a href="student-dashboard.html">Student Portal</a><button id="logout">Log Out</button></div></header>
+<header><a href="/" aria-label="SAT Mathle home"><img src="/images/satmathle-logo.png" alt="SAT Mathle"></a><div><a href="signup.html">Get Started</a><a href="student-dashboard.html">Student Portal</a><button id="logout">Log Out</button></div></header>
 <main>
 <div class="welcome"><div><h1 id="title">Educator Dashboard</h1><p class="sub" id="subtitle">Teacher, school and district analytics</p></div><span id="roleBadge" class="role-badge hidden"></span></div>
 <div id="pageStatus" class="status" role="status">Loading your educator account...</div>
 <div id="portal" class="hidden">
 <div class="panel scope" id="scopePanel"><label for="scope">Organization</label><select id="scope"></select><p class="small" id="scopeDescription" style="margin-top:8px"></p></div>
 <div class="cols">
-<section class="panel" id="createPanel"><h2>Create an Organization</h2><p class="sub">Create a district, school or class within your authorized scope.</p><form id="createOrg" class="formgrid" style="margin-top:14px">
+<section class="panel" id="createPanel"><h2>Create an Organization</h2><p class="sub">Create a district, school or class within your authorized scope. Manually created root organizations begin with complimentary access.</p><form id="createOrg" class="formgrid" style="margin-top:14px">
 <div><label for="orgType">Type</label><select id="orgType"></select></div><div><label for="orgParent">Parent organization</label><select id="orgParent"></select></div><div><label for="orgName">Name</label><input id="orgName" maxlength="120" placeholder="Organization name" required></div><button type="submit">Create</button>
 </form> <p id="createStatus" class="sub" role="status"></p></section>
 <section class="panel" id="joinPanel"><h2>Redeem Staff Invitation</h2><p class="sub">Use the staff code supplied by your district or school administrator.</p><form id="redeemStaff" class="formgrid" style="margin-top:14px"><div><label for="staffCode">Staff invitation code</label><input id="staffCode" required maxlength="32" autocomplete="off" autocapitalize="characters" placeholder="Enter code"></div><button>Join Organization</button></form><p id="joinStatus" class="sub" role="status"></p></section>
 </div>
+<section class="panel hidden" id="newRequestPanel"><h2>Get SAT Mathle for your organization</h2><p>Request a 30-day pilot without a credit card, an annual school license, district pricing or nonprofit access.</p>
+<form id="accessRequestForm" class="formgrid" style="margin-top:16px">
+<div><label for="requestRole">Your role</label><select id="requestRole"><option value="teacher">Teacher</option><option value="school_admin">School administrator</option><option value="district_admin">District administrator</option></select></div>
+<div><label for="requestKind">Access type</label><select id="requestKind"></select></div>
+<div><label for="contactName">Your name</label><input id="contactName" required maxlength="120" autocomplete="name"></div>
+<div><label for="requestOrgName">School or district name</label><input id="requestOrgName" required maxlength="120"></div>
+<div id="classField"><label for="requestClassName">Class name</label><input id="requestClassName" maxlength="120" placeholder="Algebra II"></div>
+<div><label for="requestNotes">Additional information (optional; no student data)</label><input id="requestNotes" maxlength="1000" placeholder="Number of students, start date, etc."></div>
+<button id="requestSubmit" type="submit">Submit Request</button>
+</form><p class="small" id="checkoutHint" style="margin-top:10px"></p><p id="requestStatus" class="sub" role="status"></p></section>
+<section class="panel hidden" id="requestQueue"><div class="toolbar"><h2 id="requestQueueTitle">Access requests</h2><button id="refreshRequests" class="secondary">Refresh</button></div><p class="small" id="requestQueueDescription"></p>
+<div class="table-wrap"><table><thead><tr><th>Organization</th><th>Contact</th><th>Role</th><th>Requested access</th><th>Submitted</th><th>Details</th><th>Status / Action</th></tr></thead><tbody id="requestRows"></tbody></table></div></section>
+<section class="panel hidden" id="ordersPanel"><div class="toolbar"><h2>Card payment history</h2><button id="refreshOrders" class="secondary">Refresh</button></div><p class="small">Access is activated only after Stripe confirms payment. No automatic renewal.</p><p class="sub" id="paymentStatus" role="status"></p><div class="table-wrap"><table><thead><tr><th>School</th><th>Payment amount</th><th>Mode</th><th>Submitted</th><th>Status</th></tr></thead><tbody id="orderRows"></tbody></table></div></section>
+<section class="panel hidden" id="testPurchasePanel"><h2>Test card checkout</h2><p class="small">Only available when Stripe test mode is configured. A test payment never grants live school access.</p><form class="formgrid" id="testPurchaseForm" style="margin-top:12px"><div><label for="testSchoolName">Test school name</label><input id="testSchoolName" required maxlength="120" value="Checkout Test School"></div><button type="submit">Start Test Checkout</button></form><p class="sub" id="testPurchaseStatus"></p></section>
 <div id="emptyScope" class="panel hidden"><h2 id="emptyTitle">No organizations yet</h2><p id="emptyText"></p></div>
 <div id="scopeContents" class="hidden">
+<section class="panel" id="licensePanel"><div class="toolbar"><div><h2>Organization License</h2><p id="licenseSummary" class="sub"></p></div><div id="licenseActions" class="navrow" style="flex-wrap:wrap"></div></div><p class="small" id="licenseNotice"></p><p class="sub" id="licenseStatus" role="status"></p></section>
 <div class="metrics" id="metrics"></div>
 <div class="cols">
 <section class="panel"><div class="toolbar"><h2>Score Progression</h2><span class="small">Average score by assessment date</span></div><div id="trendEmpty" class="empty">No assessment results yet.</div><div class="chartbox hidden" id="chartBox"><canvas id="chart"></canvas></div></section>
@@ -37,5 +52,5 @@ main{max-width:1270px;margin:auto;padding:32px 22px 80px}h1{font-size:32px;line-
 </div>
 </div></div>
 </main>
-<script type="module" src="educator-dashboard.js?v=1"></script>
+<script type="module" src="educator-dashboard.js?v=licensing-1"></script>
 </body></html>

@@ -265,7 +265,7 @@ input:focus {
     <div class="links">
 
         <a href="#" id="registerLink">
-            Have a staff invitation? Create an account
+            Create an educator account or request a pilot
         </a>
 
         <a href="#" id="forgotLink">
@@ -394,7 +394,7 @@ function setMode(newMode) {
 
         register: [
             "Create Educator Account",
-            "Create an account, verify your email, then redeem your staff invitation.",
+            "Create a free account, verify your email, then request a pilot, license or join with an invitation.",
             "Create Educator Account"
         ],
 
@@ -663,6 +663,11 @@ const queryParams = new URLSearchParams(
     window.location.search
 );
 
+if(queryParams.get("register")==="1"&&!recoveryLink){
+ const role=queryParams.get("role"),kind=queryParams.get("kind");
+ if(["teacher","school_admin","district_admin"].includes(role)&&["pilot","card","invoice","district_quote","nonprofit"].includes(kind)){try{localStorage.setItem("satMathleRequestChoice",JSON.stringify({role,kind,time:Date.now()}));}catch(_){}}
+ setMode("register");
+}
 const authError =
     hashParams.get("error_description") ||
     queryParams.get("error_description");
