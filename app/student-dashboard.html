@@ -571,9 +571,10 @@ async function loadEnrollment(){
     const {data,error}=await supabase.rpc("mathle_student_organization");
     if(error){el("enrollmentContext").textContent="Enrollment information is temporarily unavailable.";return;}
     const nodes=data?.path||[];
+    const {data:profile}=await supabase.from("students").select("paid_access").maybeSingle();
     const license=data?.license;
     const active=!nodes.length||license?.status==="active";
-    el("enrollmentContext").textContent=nodes.length ? nodes.map(n=>n.name).join(" › ")+(license?.status==="active"?(license.valid_until?" · License ends "+new Date(license.valid_until).toLocaleDateString():" · Active license"):" · Organization license inactive or expired. Contact your educator.") : "Independent student — free sample assessment. Join with an invitation code from your teacher, school or district.";
+    el("enrollmentContext").textContent=nodes.length ? nodes.map(n=>n.name).join(" › ")+(license?.status==="active"?(license.valid_until?" · License ends "+new Date(license.valid_until).toLocaleDateString():" · Active license"):" · Organization license inactive or expired. Contact your educator.") : profile?.paid_access ? "Independent student — paid access active. Released subscription assessments are available to your account." : "Independent student — free sample assessment. Join with an invitation code from your teacher, school or district.";
     for(const a of document.querySelectorAll("a[data-assessment-link]")){if(active){a.href="assessment.html";a.removeAttribute("aria-disabled");a.style.opacity="1";}else{a.removeAttribute("href");a.setAttribute("aria-disabled","true");a.style.opacity=".55";}}
 }
 el("joinOrganization").addEventListener("submit",async event=>{
