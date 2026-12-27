@@ -862,7 +862,7 @@ SAT Mathle™ • Learn a little every week. Improve a lot.
 
 <script type="module">
 
-import { questions } from "./questions.js";
+import { questions as demoQuestions } from "./questions.js";
 
 const report =
 JSON.parse(
@@ -876,8 +876,9 @@ throw new Error("No assessment report in this tab.");
 
 }
 
-const score =
-report.score;
+const questions=report.subscription ? report.assessmentDetails.responses.map(q=>({topic:q.topic,subtopic:q.skill||"",difficulty:q.difficulty,lesson:q.topic,pdf:null})) : demoQuestions;
+if(report.subscription) document.querySelector('a[href="assessment.html"]').href="subscription-assessment.html?id="+encodeURIComponent(report.assessmentId);
+const score = report.score;
 
 const saved = sessionStorage.getItem("satMathleSaveStatus");
 const portalLink = document.getElementById("studentPortalLink");
@@ -1072,12 +1073,7 @@ questions.forEach((q,index)=>{
                 <b>${q.lesson}</b>
             </div>
 
-            <a
-                class="lessonButton"
-                href="${q.pdf}"
-                target="_blank">
-                📘 Review Lesson
-            </a>
+            ${q.pdf ? `<a class="lessonButton" href="${q.pdf}" target="_blank">📘 Review Lesson</a>` : "Practice material not yet available."}
         `;
 
         reviewContainer.appendChild(reviewCard);
