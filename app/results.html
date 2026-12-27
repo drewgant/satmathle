@@ -876,7 +876,12 @@ throw new Error("No assessment report in this tab.");
 
 }
 
-const questions=report.subscription ? report.assessmentDetails.responses.map(q=>({topic:q.topic,subtopic:q.skill||"",difficulty:q.difficulty,lesson:q.topic,pdf:null})) : demoQuestions;
+const studyPdf = row => {
+ const topics = {"substitution":1,"volume":2,"exponents and radicals":3,"circles and sectors":4,"polynomials":5,"algebra word problems":6,"fractions":7,"variable substitution":8,"venn diagrams":9,"composite functions":10};
+ const n=topics[String(row.topic||"").trim().toLowerCase()];
+ return n ? "pdfs/practice-"+String(n).padStart(2,"0")+".pdf" : null;
+};
+const questions=report.subscription ? report.assessmentDetails.responses.map(q=>({topic:q.topic,subtopic:q.skill||"",difficulty:q.difficulty,lesson:q.topic,pdf:studyPdf(q)})) : demoQuestions;
 if(report.subscription) document.querySelector('a[href="assessment.html"]').href="subscription-assessment.html?id="+encodeURIComponent(report.assessmentId);
 const score = report.score;
 
