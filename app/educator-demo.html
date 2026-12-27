@@ -24,6 +24,7 @@
 <li><strong>1:04 — Bring Mathle to your school</strong><p>Request your free pilot. Standalone schools can request an annual $5,000 license; districts can request a custom quote. No automatic renewal. Pilot approval is required.</p></li></ol></details>
 </main><script>
 const video=document.getElementById('demoVideo');
+video.defaultPlaybackRate=1.1; video.playbackRate=1.1; video.preservesPitch=true;
 const buttons=[...document.querySelectorAll('.chapter')];
 function mark(){let active=0;for(let i=0;i<buttons.length;i++){if(Number(buttons[i].dataset.time)<=video.currentTime)active=i;}buttons.forEach((b,i)=>{if(i===active)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')})}
 buttons.forEach(b=>b.addEventListener('click',()=>{const t=Number(b.dataset.time);if(video.readyState>=1){video.currentTime=t;}else{video.addEventListener('loadedmetadata',()=>{video.currentTime=t},{once:true});}video.play().catch(()=>{});}));
