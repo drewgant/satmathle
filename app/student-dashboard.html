@@ -393,6 +393,7 @@ Start Assessment
 
 </div>
 
+<div class="panel" id="paidAssessments" aria-live="polite"><h2>Subscription Assessments</h2><p>Checking availability…</p></div>
 <div class="panel">
 
 <h2>Your Learning Journey</h2>
@@ -556,6 +557,16 @@ function renderTopicAnalytics(records){
     }
 }
 
+async function loadPaidAssessments(){
+ const panel=document.getElementById("paidAssessments");
+ const {data,error}=await supabase.from("assessments").select("id,title,week_number").eq("published",true).gt("week_number",1).order("week_number");
+ panel.replaceChildren();
+ const heading=document.createElement("h2");heading.textContent="Subscription Assessments";panel.append(heading);
+ const note=document.createElement("p");
+ note.textContent=error?"Assessment availability could not be checked.":data?.length?"Your released subscription assessments:":"Assessment 2 and future assessments require an active subscription or school license. Released assessments will appear here.";
+ panel.append(note);
+ for(const a of data||[]){const row=document.createElement("p");row.textContent=a.title+" — available to your account";panel.append(row);}
+}
 async function loadEnrollment(){
     const {data,error}=await supabase.rpc("mathle_student_organization");
     if(error){el("enrollmentContext").textContent="Enrollment information is temporarily unavailable.";return;}
@@ -575,7 +586,7 @@ el("joinOrganization").addEventListener("submit",async event=>{
         if(error)throw error;
         el("enrollmentCode").value="";
         el("enrollmentMessage").textContent="Joined "+data.name+". Your next assessment will be associated with this organization.";
-        await loadEnrollment();
+        await loadEnrollment(); await loadPaidAssessments();
     }catch(error){el("enrollmentMessage").textContent=error.message;}
     finally{button.disabled=false;}
 });
@@ -639,7 +650,7 @@ async function loadDashboard(){
 
         const enrollmentNotice=sessionStorage.getItem("satMathleEnrollmentNotice");
         if(enrollmentNotice){el("enrollmentMessage").textContent=enrollmentNotice;sessionStorage.removeItem("satMathleEnrollmentNotice");}
-        await loadEnrollment();
+        await loadEnrollment(); await loadPaidAssessments();
         el("welcomeName").textContent =
             "Welcome, " + (student.first_name || "Student") + "!";
 
