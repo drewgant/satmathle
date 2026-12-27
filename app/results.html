@@ -889,7 +889,15 @@ const saved = sessionStorage.getItem("satMathleSaveStatus");
 const portalLink = document.getElementById("studentPortalLink");
 if (report.signedIn) {
     portalLink.href = "student-dashboard.html";
-    portalLink.textContent = "My Dashboard";
+    portalLink.textContent = "Return to Student Dashboard";
+    portalLink.style.background = "#176b45";
+    portalLink.style.color = "#fff";
+    portalLink.parentElement.prepend(portalLink);
+    const bottomLink = portalLink.cloneNode(true);
+    bottomLink.removeAttribute("id");
+    bottomLink.style.display = "inline-block";
+    bottomLink.style.margin = "20px 0";
+    document.querySelector(".footer").before(bottomLink);
 }
 document.getElementById("saveStatus").textContent =
     saved === "saved" ? (report.signedIn ? "Result saved to your account." : "Result recorded. Log in before your next assessment to build your personal history.") :
