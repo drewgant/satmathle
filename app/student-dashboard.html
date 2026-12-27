@@ -565,7 +565,7 @@ async function loadPaidAssessments(){
  const note=document.createElement("p");
  note.textContent=error?"Assessment availability could not be checked.":data?.length?"Your released subscription assessments:":"Assessment 2 and future assessments require an active subscription or school license. Released assessments will appear here.";
  panel.append(note);
- for(const a of data||[]){const row=document.createElement("p");row.textContent=a.title+" — available to your account";panel.append(row);}
+ for(const a of data||[]){const row=document.createElement("p");const link=document.createElement("a");link.href="subscription-assessment.html?id="+encodeURIComponent(a.id);link.textContent="Start "+a.title;row.append(link);panel.append(row);}
 }
 async function loadEnrollment(){
     const {data,error}=await supabase.rpc("mathle_student_organization");
