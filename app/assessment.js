@@ -545,6 +545,7 @@ async function submitAssessment(){
         }
 
         const payload = {
+            assessment_id: "a13b54de-1937-4c39-8e2c-000000000001",
             student_id: studentId,
             organization_id: organizationId,
             correct,
