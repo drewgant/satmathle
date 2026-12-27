@@ -516,7 +516,7 @@ function renderTopicAnalytics(records){
         label.className = "topic-label";
         const name = document.createElement("strong");
         name.textContent = item.name;
-        if (typeof item.resource === 'string' && /^pdfs\/[a-zA-Z0-9_-]+\.pdf$/.test(item.resource)) { const a=document.createElement('a'); a.href=item.resource; a.target='_blank'; a.rel='noopener noreferrer'; a.textContent=item.name; name.replaceChildren(a); }
+        if (typeof item.resource === 'string' && /^pdfs\/[a-zA-Z0-9_-]+\.pdf$/.test(item.resource)) { const a=document.createElement('a'); a.href='practice-viewer.html?file='+encodeURIComponent(item.resource); a.target='_blank'; a.rel='noopener noreferrer'; a.textContent=item.name; name.replaceChildren(a); }
         const value = document.createElement("span");
         value.textContent = percent(item) + "% (" + item.correct + "/" + total(item) + ")";
         label.append(name,value);
@@ -551,7 +551,7 @@ function renderTopicAnalytics(records){
         // Links are limited to existing same-origin lesson PDF paths, not arbitrary user input.
         if (typeof item.resource === "string" && /^pdfs\/[a-zA-Z0-9_-]+\.pdf$/.test(item.resource)) {
             const link = document.createElement("a");
-            link.href = item.resource;
+            link.href = 'practice-viewer.html?file='+encodeURIComponent(item.resource);
             link.target = "_blank";
             link.rel = "noopener noreferrer";
             link.textContent = "Review lesson";
