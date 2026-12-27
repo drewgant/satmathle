@@ -1078,7 +1078,7 @@ questions.forEach((q,index)=>{
                 <b>${q.lesson}</b>
             </div>
 
-            ${q.pdf ? `<a class="lessonButton" href="${q.pdf}" target="_blank">📘 Review Lesson</a>` : "Practice material not yet available."}
+            ${q.pdf ? `<a class="lessonButton" href="practice-viewer.html?file=${encodeURIComponent(q.pdf)}" target="_blank">📘 Review Lesson</a>` : "Practice material not yet available."}
         `;
 
         reviewContainer.appendChild(reviewCard);
