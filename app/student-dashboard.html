@@ -476,6 +476,11 @@ el("logoutButton").onclick = async () => {
 
 };
 
+const studyPdf = row => {
+ const topics = {"substitution":1,"volume":2,"exponents and radicals":3,"circles and sectors":4,"polynomials":5,"algebra word problems":6,"fractions":7,"variable substitution":8,"venn diagrams":9,"composite functions":10};
+ const n=topics[String(row.topic||"").trim().toLowerCase()];
+ return n ? "pdfs/practice-"+String(n).padStart(2,"0")+".pdf" : null;
+};
 function renderTopicAnalytics(records){
     const topics = new Map();
     const skills = new Map();
@@ -484,10 +489,8 @@ function renderTopicAnalytics(records){
     function tally(map, key, row){
         const item = map.get(key) || {name:key, correct:0, incorrect:0, skipped:0, resource:null, lesson:null};
         item[row.status]++;
-        if (row.status !== "correct") {
-            item.resource = row.resource;
-            item.lesson = row.lesson;
-        }
+        item.resource = row.resource || studyPdf(row) || item.resource;
+        item.lesson = row.lesson || item.lesson;
         map.set(key, item);
     }
     for (const record of records) {
@@ -513,6 +516,7 @@ function renderTopicAnalytics(records){
         label.className = "topic-label";
         const name = document.createElement("strong");
         name.textContent = item.name;
+        if (typeof item.resource === 'string' && /^pdfs\/[a-zA-Z0-9_-]+\.pdf$/.test(item.resource)) { const a=document.createElement('a'); a.href=item.resource; a.target='_blank'; a.rel='noopener noreferrer'; a.textContent=item.name; name.replaceChildren(a); }
         const value = document.createElement("span");
         value.textContent = percent(item) + "% (" + item.correct + "/" + total(item) + ")";
         label.append(name,value);
