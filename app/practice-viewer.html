@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SAT Mathle | Practice</title><style>body{margin:0;background:#e9edf4;font:16px system-ui;color:#17243a}header{position:sticky;top:0;background:white;padding:14px;text-align:center;box-shadow:0 1px 5px #aaa}canvas{display:block;width:min(96%,850px);height:auto;margin:16px auto;background:white;box-shadow:0 2px 8px #aaa}#status{text-align:center}</style><header><strong>SAT Mathle • Topic Practice</strong></header><p id="status">Loading practice material…</p><main id="pages"></main><script type="module">
+import * as pdfjs from 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs';
+pdfjs.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';
+const file=new URLSearchParams(location.search).get('file')||'';
+const status=document.getElementById('status');
+try{
+if(!/^pdfs\/[a-zA-Z0-9_-]+\.pdf$/.test(file))throw Error('Invalid practice file');
+const doc=await pdfjs.getDocument(file).promise;
+for(let i=1;i<=doc.numPages;i++){
+const page=await doc.getPage(i),v=page.getViewport({scale:1.7});
+const c=document.createElement('canvas');c.width=Math.ceil(v.width);c.height=Math.ceil(v.height);
+await page.render({canvasContext:c.getContext('2d'),viewport:v}).promise;
+if(!/\/practice-\d+\.pdf$/.test(file)){const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,Math.floor(c.height*.925),c.width,c.height);}
+c.setAttribute('aria-label','Practice page '+i);document.getElementById('pages').append(c);
+}status.remove();
+}catch(e){status.textContent='Unable to open practice material: '+e.message;}
+</script></html>
