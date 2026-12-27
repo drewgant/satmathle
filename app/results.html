@@ -777,9 +777,10 @@ Student Portal
 </div><div class="section">
 
 <h2>
-💣 Topics to Review
+📚 Your Assigned Chapter Study
 </h2>
 
+<p>Study every chapter listed below before your next Mathle. These chapters are assigned only for incorrect or skipped questions. Read the lesson, work through the existing practice problems, and review the detailed solutions.</p>
 <div id="reviewContainer">
 
 </div>
@@ -813,7 +814,7 @@ Student Portal
 <input type="checkbox">
 
 <label>
-I reviewed today's lesson.
+I studied all assigned chapters.
 </label>
 
 </div>
@@ -833,7 +834,7 @@ I completed the practice problems.
 <input type="checkbox">
 
 <label>
-I understand why I missed each problem.
+I reviewed the detailed solutions for my incorrect and skipped questions.
 </label>
 
 </div>
@@ -1077,7 +1078,7 @@ questions.forEach((q,index)=>{
                 Difficulty ${q.difficulty}
             </div>
 
-            <h3>💣 ${q.topic}</h3>
+            <h3>Question ${index+1} — ${value===0?"Skipped":"Incorrect"}: ${q.topic}</h3>
 
             <h4>${q.subtopic}</h4>
 
@@ -1086,7 +1087,7 @@ questions.forEach((q,index)=>{
                 <b>${q.lesson}</b>
             </div>
 
-            ${q.pdf ? `<a class="lessonButton" href="practice-viewer.html?file=${encodeURIComponent(q.pdf)}" target="_blank">📘 Review Lesson</a>` : "Practice material not yet available."}
+            ${q.pdf ? `<a class="lessonButton" href="practice-viewer.html?file=${encodeURIComponent(q.pdf)}" target="_blank">📘 Study Chapter &amp; Practice</a>` : "Practice material not yet available."}
         `;
 
         reviewContainer.appendChild(reviewCard);
