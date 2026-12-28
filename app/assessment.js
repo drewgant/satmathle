@@ -319,8 +319,9 @@ async function submitAssessment(){
         score = Math.max(score,250);
     }
 
-    if(firstCorrect(2)){
-        score = Math.max(score,350);
+    // A minimum score of 400 applies to any two or more correct answers.
+    if(correct >= 2){
+        score = Math.max(score,400);
     }
 
     if(firstCorrect(3)){
