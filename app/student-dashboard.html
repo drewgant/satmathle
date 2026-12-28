@@ -254,6 +254,17 @@ Loading your student dashboard...
 <a href="dashboard.html" style="display:inline-block;margin:20px 12px;color:#1d4ed8;font-weight:700;">Educator Portal</a>
 </div>
 
+<section class="panel" id="individualSubscription" aria-labelledby="studentPlanTitle" style="margin-top:22px;">
+<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;">
+<div><h2 id="studentPlanTitle" style="margin-bottom:8px;">Individual Student Subscription</h2><p style="color:#475569;line-height:1.6;">Unlock Assessment 2 and every released Mathle, with score history and focused chapter review.</p></div>
+<div style="font-size:30px;font-weight:800;color:#16294d;white-space:nowrap;">$14.99 <span style="font-size:14px;color:#64748b;font-weight:600;">/ month</span></div>
+</div><p style="color:#475569;font-size:14px;margin-top:12px;line-height:1.6;">Renews monthly. Cancel before the next billing date. Assessment 1 remains free.</p>
+<p id="studentPlanStatus" role="status" aria-live="polite" style="margin-top:14px;line-height:1.6;color:#475569;">Checking subscription availability…</p>
+<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:12px;">
+<button id="startStudentPlan" type="button" class="primary-button" hidden style="display:none;border:0;cursor:pointer;">Subscribe — $14.99/month</button>
+<button id="manageStudentPlan" type="button" class="primary-button" hidden style="display:none;border:0;cursor:pointer;">Manage subscription</button>
+</div>
+</section>
 <div class="panel" style="margin-top:22px;">
 <h2>Your Class, School or District</h2>
 <p id="enrollmentContext" style="color:#64748b;line-height:1.7;">Checking your enrollment...</p>
@@ -561,6 +572,62 @@ function renderTopicAnalytics(records){
     }
 }
 
+
+let studentPlan=null;
+async function planRequest(action){
+ const {data,error}=await supabase.functions.invoke("mathle-student-billing",{body:{action}});
+ if(error)throw error;
+ if(data?.error)throw new Error(data.error);
+ return data;
+}
+async function loadStudentBilling(){
+ const status=el("studentPlanStatus"), start=el("startStudentPlan"), manage=el("manageStudentPlan"), panel=el("individualSubscription");
+ start.hidden=true;manage.hidden=true;start.style.display="none";manage.style.display="none";
+ try{
+  const plan=await planRequest("availability");studentPlan=plan;
+  panel.hidden=(plan.schoolCovered||plan.complimentary)&&!plan.manage&&plan.mode!=="test";
+  const test=plan.mode==="test",label=test?"Sandbox test — no real payment or student access. ":"";
+  const state=plan.status;
+  if(plan.schoolCovered&&!plan.manage&&!test){status.textContent="Your school license already covers subscription assessments.";return;}
+  if(plan.complimentary&&!plan.manage&&!test){status.textContent="Your account already has complimentary access.";return;}
+  if(state==="review")status.textContent=label+"Your billing account is under review. Contact support.";
+  else if(state==="active"){
+    const date=plan.paidThrough?new Date(plan.paidThrough).toLocaleDateString():"";
+    status.textContent=label+(plan.cancelAtPeriodEnd?"Subscription scheduled to end"+(date?" on "+date:"")+".":date?"Subscription active through "+date+".":"Subscription payment is being confirmed.");
+  }else if(["past_due","unpaid","incomplete","paused"].includes(state))status.textContent=label+"Payment needs attention. Use Manage subscription to update your payment method.";
+  else if(plan.available)status.textContent=label+"Subscribe securely to enable the full student experience.";
+  else status.textContent="Individual checkout is not open yet. You can still use Assessment 1 and track your progress.";
+  if(plan.available&&state!=="active"&&!["past_due","unpaid","incomplete","paused","review"].includes(state)){start.hidden=false;start.style.display="inline-block";}
+  if(plan.manage){manage.hidden=false;manage.style.display="inline-block";}
+  if(plan.paid&&el("enrollmentContext").textContent.startsWith("Independent student"))el("enrollmentContext").textContent="Independent student — monthly subscription active. Your released assessments are available.";
+ }catch(error){studentPlan=null;status.textContent="Subscription availability could not be checked. Refresh this page to try again.";}
+}
+async function studentBillingAction(action,button){
+ const status=el("studentPlanStatus");button.disabled=true;status.textContent="Opening secure Stripe billing…";
+ try{
+  const response=await planRequest(action);
+  if(response.completed){status.textContent=response.message;await loadStudentBilling();await loadPaidAssessments();return;}
+  const url=new URL(response.url);
+  if(url.protocol!=="https:"||!["checkout.stripe.com","billing.stripe.com"].includes(url.hostname))throw new Error("Invalid checkout URL");
+  location.assign(url.href);
+ }catch(error){status.textContent="Billing could not be opened. Try again or contact support.";}
+ finally{button.disabled=false;}
+}
+el("startStudentPlan").addEventListener("click",e=>studentBillingAction("start",e.currentTarget));
+el("manageStudentPlan").addEventListener("click",e=>studentBillingAction("manage",e.currentTarget));
+async function checkSubscriptionReturn(){
+ const query=new URLSearchParams(location.search);
+ if(query.get("subscription")==="canceled"){el("studentPlanStatus").textContent="Checkout canceled. You have not been charged.";return;}
+ if(query.get("subscription")!=="complete")return;
+ for(let i=0;i<5;i++){
+  if(studentPlan?.status==="active"){await loadPaidAssessments();return;}
+  el("studentPlanStatus").textContent="Payment submitted. Waiting for Stripe to confirm your subscription…";
+  await new Promise(resolve=>setTimeout(resolve,2200));await loadStudentBilling();
+ }
+ if(studentPlan?.status!=="active")el("studentPlanStatus").textContent="Payment confirmation is still processing. Refresh your dashboard shortly.";
+ await loadPaidAssessments();
+}
+
 async function loadPaidAssessments(){
  const panel=document.getElementById("paidAssessments");
  const {data,error}=await supabase.from("assessments").select("id,title,week_number").eq("published",true).gt("week_number",1).order("week_number");
@@ -578,7 +645,7 @@ async function loadEnrollment(){
     const {data:profile}=await supabase.from("students").select("paid_access").maybeSingle();
     const license=data?.license;
     const active=!nodes.length||license?.status==="active";
-    el("enrollmentContext").textContent=nodes.length ? nodes.map(n=>n.name).join(" › ")+(license?.status==="active"?(license.valid_until?" · License ends "+new Date(license.valid_until).toLocaleDateString():" · Active license"):" · Organization license inactive or expired. Contact your educator.") : profile?.paid_access ? "Independent student — paid access active. Released subscription assessments are available to your account." : "Independent student — free sample assessment. Join with an invitation code from your teacher, school or district.";
+    el("enrollmentContext").textContent=nodes.length ? nodes.map(n=>n.name).join(" › ")+(license?.status==="active"?(license.valid_until?" · License ends "+new Date(license.valid_until).toLocaleDateString():" · Active license"):" · Organization license inactive or expired. Contact your educator.") : profile?.paid_access ? "Independent student — paid access active. Released subscription assessments are available to your account." : "Independent student — try the free sample, or subscribe individually. Have an educator invitation? Enter the code below.";
     for(const a of document.querySelectorAll("a[data-assessment-link]")){if(active){a.href="assessment.html";a.removeAttribute("aria-disabled");a.style.opacity="1";}else{a.removeAttribute("href");a.setAttribute("aria-disabled","true");a.style.opacity=".55";}}
 }
 el("joinOrganization").addEventListener("submit",async event=>{
@@ -591,7 +658,7 @@ el("joinOrganization").addEventListener("submit",async event=>{
         if(error)throw error;
         el("enrollmentCode").value="";
         el("enrollmentMessage").textContent="Joined "+data.name+". Your next assessment will be associated with this organization.";
-        await loadEnrollment(); await loadPaidAssessments();
+        await loadEnrollment(); await loadStudentBilling(); await loadPaidAssessments();
     }catch(error){el("enrollmentMessage").textContent=error.message;}
     finally{button.disabled=false;}
 });
@@ -655,7 +722,7 @@ async function loadDashboard(){
 
         const enrollmentNotice=sessionStorage.getItem("satMathleEnrollmentNotice");
         if(enrollmentNotice){el("enrollmentMessage").textContent=enrollmentNotice;sessionStorage.removeItem("satMathleEnrollmentNotice");}
-        await loadEnrollment(); await loadPaidAssessments();
+        await loadEnrollment(); await loadStudentBilling(); await loadPaidAssessments(); void checkSubscriptionReturn();
         el("welcomeName").textContent =
             "Welcome, " + (student.first_name || "Student") + "!";
 
