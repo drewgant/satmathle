@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
+  <url><loc>https://www.satmathle.com/</loc></url>
+  <url><loc>https://www.satmathle.com/sat-math-practice.html</loc></url>
+  <url><loc>https://www.satmathle.com/sat-math-for-schools.html</loc></url>
+  <url><loc>https://www.satmathle.com/sat-math-study-guide.html</loc></url>
+  <url><loc>https://www.satmathle.com/app/pilot.html</loc></url>
+  <url><loc>https://www.satmathle.com/app/signup.html</loc></url>
+  <url><loc>https://www.satmathle.com/app/student-demo.html</loc><video:video><video:thumbnail_loc>https://www.satmathle.com/images/student-demo-poster.jpg</video:thumbnail_loc><video:title>SAT Mathle student walkthrough</video:title><video:description>See how to register, take a timed SAT Mathle assessment, review estimated scores and track progress.</video:description><video:content_loc>https://www.satmathle.com/videos/student-demo.mp4</video:content_loc><video:publication_date>2026-12-26T15:27:32-05:00</video:publication_date></video:video></url>
+  <url><loc>https://www.satmathle.com/app/educator-demo.html</loc><video:video><video:thumbnail_loc>https://www.satmathle.com/images/educator-demo-poster.jpg</video:thumbnail_loc><video:title>SAT Mathle educator walkthrough</video:title><video:description>See how educators request a pilot, enroll students and use school and district math readiness analytics.</video:description><video:content_loc>https://www.satmathle.com/videos/educator-demo.mp4</video:content_loc><video:publication_date>2026-12-26T15:27:32-05:00</video:publication_date></video:video></url>
+  <url><loc>https://www.satmathle.com/app/analytics-demo.html</loc></url>
+  <url><loc>https://www.satmathle.com/privacy-accessibility.html</loc></url>
+</urlset>
