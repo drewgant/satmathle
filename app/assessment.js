@@ -68,6 +68,14 @@ function renderQuestion(){
         `Question ${currentQuestion+1} of ${questions.length}`;
 
     questionTitle.textContent=q.topic;
+    const palette=["#15803d","#4d7c0f","#647c19","#857514","#a16207","#b45309","#c2410c","#b91c1c","#9d174d","#7e22ce"];
+    const difficulty=Number(q.difficulty);
+    if(Number.isFinite(difficulty)&&difficulty>=1&&difficulty<=10){
+        const badge=document.createElement("span");
+        badge.textContent="Difficulty "+difficulty+"/10";
+        badge.style.cssText="display:inline-block;margin-left:12px;padding:5px 10px;border-radius:6px;font-size:13px;font-weight:600;vertical-align:middle;color:white;background:"+palette[Math.round(difficulty)-1];
+        questionTitle.appendChild(badge);
+    }
 
     let html="";
 
