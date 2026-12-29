@@ -255,7 +255,7 @@ async function submitAssessment(){
 
     let speedBonus = 0;
 
-    if(elapsedSeconds <= 360){
+    if(Date.now() - startTime < timeLimit * 1000){
         speedBonus = 20;
     }
 
