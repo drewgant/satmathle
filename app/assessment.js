@@ -68,12 +68,13 @@ function renderQuestion(){
         `Question ${currentQuestion+1} of ${questions.length}`;
 
     questionTitle.textContent=q.topic;
-    const palette=["#15803d","#4d7c0f","#647c19","#857514","#a16207","#b45309","#c2410c","#b91c1c","#9d174d","#7e22ce"];
+    const palette=["#CF9D2C","#A61600","#124D19","#00AEEF","#00CE39","#0A2DFF","#7935F5","#FF8000","#FF36C9","#FF0000"];
     const difficulty=Number(q.difficulty);
     if(Number.isFinite(difficulty)&&difficulty>=1&&difficulty<=10){
         const badge=document.createElement("span");
         badge.textContent="Difficulty "+difficulty+"/10";
-        badge.style.cssText="display:inline-block;margin-left:12px;padding:5px 10px;border-radius:6px;font-size:13px;font-weight:600;vertical-align:middle;color:white;background:"+palette[Math.round(difficulty)-1];
+        badge.style.cssText="display:inline-block;margin-left:12px;padding:5px 10px;border-radius:6px;font-size:13px;font-weight:600;vertical-align:middle;color:#0f172a;background:white;border:1px solid #dbe2ea;border-left:8px solid "+palette[Math.floor(difficulty)-1];
+        if(!Number.isInteger(difficulty)) badge.style.borderRight="8px solid "+palette[Math.ceil(difficulty)-1];
         questionTitle.appendChild(badge);
     }
 
