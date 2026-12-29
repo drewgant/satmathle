@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SAT Mathle | Practice</title><meta name="robots" content="noindex,follow"><style>body{margin:0;background:#e9edf4;font:16px system-ui;color:#17243a}header{position:sticky;top:0;background:white;padding:14px;text-align:center;box-shadow:0 1px 5px #aaa}canvas{display:block;width:min(96%,850px);height:auto;margin:16px auto;background:white;box-shadow:0 2px 8px #aaa}#status{text-align:center}</style><header><strong>SAT Mathle • Topic Practice</strong></header><p id="status">Loading practice material…</p><main id="pages"></main><script type="module">
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SAT Mathle | Practice</title><meta name="robots" content="noindex,follow"><style>body{margin:0;background:#e9edf4;font:16px system-ui;color:#17243a}header{position:sticky;top:0;background:white;padding:14px;text-align:center;box-shadow:0 1px 5px #aaa}canvas{display:block;width:min(96%,850px);height:auto;margin:16px auto;background:white;box-shadow:0 2px 8px #aaa}#status{text-align:center}</style><header><strong>SAT Mathle • Topic Practice</strong><details style="max-width:850px;margin:8px auto;text-align:left;font-size:14px"><summary>Difficulty color guide (1–10)</summary><div style="display:flex;flex-wrap:wrap;gap:6px;margin:8px 0"><span style="border:1px solid #ddd;border-left:8px solid #CF9D2C;padding:4px 8px;border-radius:4px">1</span><span style="border:1px solid #ddd;border-left:8px solid #A61600;padding:4px 8px;border-radius:4px">2</span><span style="border:1px solid #ddd;border-left:8px solid #124D19;padding:4px 8px;border-radius:4px">3</span><span style="border:1px solid #ddd;border-left:8px solid #00AEEF;padding:4px 8px;border-radius:4px">4</span><span style="border:1px solid #ddd;border-left:8px solid #00CE39;padding:4px 8px;border-radius:4px">5</span><span style="border:1px solid #ddd;border-left:8px solid #0A2DFF;padding:4px 8px;border-radius:4px">6</span><span style="border:1px solid #ddd;border-left:8px solid #7935F5;padding:4px 8px;border-radius:4px">7</span><span style="border:1px solid #ddd;border-left:8px solid #FF8000;padding:4px 8px;border-radius:4px">8</span><span style="border:1px solid #ddd;border-left:8px solid #FF36C9;padding:4px 8px;border-radius:4px">9</span><span style="border:1px solid #ddd;border-left:8px solid #FF0000;padding:4px 8px;border-radius:4px">10</span></div>1–3.5 Foundations · 4–7 Intermediate · 7.5–9 Advanced · 9.5–10 Stretch. Mixed colors indicate half-point difficulty.</details></header><p id="status">Loading practice material…</p><main id="pages"></main><script type="module">
 import * as pdfjs from 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs';
 pdfjs.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';
 const file=new URLSearchParams(location.search).get('file')||'';
@@ -11,6 +11,16 @@ const page=await doc.getPage(i),v=page.getViewport({scale:1.7});
 const c=document.createElement('canvas');c.width=Math.ceil(v.width);c.height=Math.ceil(v.height);
 await page.render({canvasContext:c.getContext('2d'),viewport:v}).promise;
 if(!/\/practice-\d+\.pdf$/.test(file)){const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,Math.floor(c.height*.925),c.width,c.height);}
+// Remove chapter labels only when the PDF text layer identifies a standalone heading.
+const content=await page.getTextContent();
+const ctx=c.getContext('2d');
+for(const item of content.items){
+ if(!item.str || !/^\s*Chapter\s+\d+\s*$/i.test(item.str))continue;
+ const t=pdfjs.Util.transform(v.transform,item.transform);
+ const h=Math.hypot(t[2],t[3]);
+ if(t[5]>c.height*.27 || h<14)continue;
+ ctx.fillStyle='#fff';ctx.fillRect(t[4]-3,t[5]-h*1.15,item.width*v.scale+6,h*1.45);
+}
 c.setAttribute('aria-label','Practice page '+i);document.getElementById('pages').append(c);
 }status.remove();
 }catch(e){status.textContent='Unable to open practice material: '+e.message;}
