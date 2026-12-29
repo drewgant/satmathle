@@ -877,7 +877,7 @@ throw new Error("No assessment report in this tab.");
 
 }
 
-const week3 = {"mean median mode":"pdfs/mean-median-mode.pdf","prime factors":"week3-practice.html?topic=0","plug it in":"week3-practice.html?topic=1","probability and statistics":"week3-practice.html?topic=2","exponents and radicals":"pdfs/practice-03.pdf","repeating decimals":"week3-practice.html?topic=3","solve for more than one variable":"week3-practice.html?topic=4","formula answer":"pdfs/formula-answer.pdf","advanced topics":"week3-practice.html?topic=5","lines midpoint slope distance":"week3-practice.html?topic=6"};
+const week3 = {"mean median mode":"pdfs/book-mean-median-mode.pdf","prime factors":"pdfs/book-prime-factors.pdf","plug it in":"pdfs/book-plug-it-in.pdf","probability and statistics":"pdfs/book-probability-statistics.pdf","exponents and radicals":"pdfs/book-exponents-radicals.pdf","repeating decimals":"pdfs/book-repeating-decimals.pdf","solve for more than one variable":"pdfs/book-multiple-variables.pdf","formula answer":"pdfs/book-formula-answer.pdf","advanced topics":"pdfs/book-advanced-topics.pdf","lines midpoint slope distance":"pdfs/book-slope-distance.pdf"};
 const studyPdf = row => {
  if(report.assessmentId==="a13b54de-1937-4c39-8e2c-000000000003")return week3[String(row.topic||"").trim().toLowerCase()]||null;
  const topics = {"substitution":1,"volume":2,"exponents and radicals":3,"circles and sectors":4,"polynomials":5,"algebra word problems":6,"fractions":7,"variable substitution":8,"venn diagrams":9,"composite functions":10};
@@ -1089,7 +1089,7 @@ questions.forEach((q,index)=>{
                 <b>${q.lesson}</b>
             </div>
 
-            ${q.pdf ? `<a class="lessonButton" href="${q.pdf.startsWith("week3-practice.html?")?q.pdf:"practice-viewer.html?file="+encodeURIComponent(q.pdf)}" target="_blank">📘 Study Topic &amp; Practice</a>` : "Practice material not yet available."}
+            ${q.pdf ? `<a class="lessonButton" href="${"practice-viewer.html?file="+encodeURIComponent(q.pdf)}" target="_blank">📘 Study Topic &amp; Practice</a>` : "Practice material not yet available."}
         `;
 
         reviewContainer.appendChild(reviewCard);

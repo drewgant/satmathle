@@ -10,7 +10,7 @@ for(let i=1;i<=doc.numPages;i++){
 const page=await doc.getPage(i),v=page.getViewport({scale:1.7});
 const c=document.createElement('canvas');c.width=Math.ceil(v.width);c.height=Math.ceil(v.height);
 await page.render({canvasContext:c.getContext('2d'),viewport:v}).promise;
-if(!/\/practice-\d+\.pdf$/.test(file)){const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,Math.floor(c.height*.925),c.width,c.height);}
+if(!/\/(?:practice-\d+|book-[a-z-]+)\.pdf$/.test(file)){const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,Math.floor(c.height*.925),c.width,c.height);}
 // Remove chapter labels only when the PDF text layer identifies a standalone heading.
 const content=await page.getTextContent();
 const ctx=c.getContext('2d');
